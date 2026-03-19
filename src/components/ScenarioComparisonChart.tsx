@@ -141,7 +141,7 @@ export function ScenarioComparisonChart({ scenarios }: ScenarioComparisonChartPr
         <ChartLegend scenarios={scenarios} />
       </div>
 
-      <ResponsiveContainer width="100%" height={400}>
+      <ResponsiveContainer width="100%" height={400} aria-label="Line chart comparing portfolio balance over time for each saved scenario">
         <LineChart data={chartData} margin={{ top: 4, right: 4, left: 8, bottom: 0 }}>
           <CartesianGrid strokeDasharray="3 3" stroke="#374151" vertical={false} />
 

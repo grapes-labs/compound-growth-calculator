@@ -153,7 +153,7 @@ function SliderField({ config, value, onChange }: SliderFieldProps) {
 
       {/* Min / number input / max row */}
       <div className="flex items-center justify-between gap-2">
-        <span className="text-xs text-gray-600 tabular-nums">{format(min)}</span>
+        <span className="text-xs text-gray-400 tabular-nums">{format(min)}</span>
 
         <input
           id={numberId}
@@ -174,7 +174,7 @@ function SliderField({ config, value, onChange }: SliderFieldProps) {
           "
         />
 
-        <span className="text-xs text-gray-600 tabular-nums">{format(max)}</span>
+        <span className="text-xs text-gray-400 tabular-nums">{format(max)}</span>
       </div>
     </div>
   );

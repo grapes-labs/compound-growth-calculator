@@ -8,6 +8,7 @@ import { ScenarioComparisonChart } from '../components/ScenarioComparisonChart';
 import { ScenarioComparisonTable } from '../components/ScenarioComparisonTable';
 import { calculateYearlyBreakdown } from '../utils/compoundInterest';
 import { type Scenario, SCENARIO_COLORS } from '../types/scenario';
+import { exportScenariosToFile, importScenariosFromFile } from '../hooks/useScenarioFile';
 
 // ---------------------------------------------------------------------------
 // Defaults
@@ -27,6 +28,7 @@ const DEFAULT_INPUTS: InvestmentInputs = {
 export function Calculator() {
   const [inputs, setInputs] = useState<InvestmentInputs>(DEFAULT_INPUTS);
   const [scenarios, setScenarios] = useState<Scenario[]>([]);
+  const [fileError, setFileError] = useState<string | null>(null);
 
   // Single-scenario breakdown for the live calculator view
   const breakdown = useMemo(
@@ -56,6 +58,35 @@ export function Calculator() {
 
   function handleDeleteScenario(id: string) {
     setScenarios((prev) => prev.filter((s) => s.id !== id));
+  }
+
+  async function handleExport() {
+    setFileError(null);
+    try {
+      await exportScenariosToFile(scenarios);
+    } catch (err) {
+      if (err instanceof Error && err.name !== 'AbortError') {
+        setFileError(err.message);
+      }
+    }
+  }
+
+  async function handleImport() {
+    setFileError(null);
+    try {
+      const imported = await importScenariosFromFile();
+      if (imported) {
+        // Re-assign colors in order so slot indicators stay consistent
+        const recolored: Scenario[] = imported
+          .slice(0, SCENARIO_COLORS.length)
+          .map((s, i) => ({ ...s, color: SCENARIO_COLORS[i] }));
+        setScenarios(recolored);
+      }
+    } catch (err) {
+      if (err instanceof Error && err.name !== 'AbortError') {
+        setFileError(err.message);
+      }
+    }
   }
 
   return (
@@ -89,6 +120,9 @@ export function Calculator() {
               scenarios={scenarios}
               onSave={handleSaveScenario}
               onDelete={handleDeleteScenario}
+              onExport={handleExport}
+              onImport={handleImport}
+              fileError={fileError}
             />
           </div>
 

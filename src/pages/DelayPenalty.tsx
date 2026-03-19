@@ -147,7 +147,7 @@ function ImpactCard({ result, borderClass, bgClass, textClass }: ImpactCardProps
       <p className="mt-3 text-2xl font-bold tabular-nums text-gray-100">
         −{formatCurrency(animatedCost)}
       </p>
-      <p className="mt-0.5 text-xs text-gray-500">less than starting today</p>
+      <p className="mt-0.5 text-xs text-gray-400">less than starting today</p>
       <p className={`mt-3 text-sm font-semibold tabular-nums ${textClass}`}>
         {formatPercent(animatedPct)} of wealth lost
       </p>
@@ -250,7 +250,7 @@ export function DelayPenalty() {
                   </p>
                 </div>
 
-                <ResponsiveContainer width="100%" height={380}>
+                <ResponsiveContainer width="100%" height={380} aria-label="Bar chart showing final portfolio balance for each delay scenario">
                   <BarChart
                     data={chartData}
                     margin={{ top: 28, right: 4, left: 8, bottom: 0 }}
@@ -306,7 +306,7 @@ export function DelayPenalty() {
           </div>
 
           {/* Impact cards */}
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {IMPACT_SCENARIOS.map((card) => {
               const result = penalties.find((p) => p.delay === card.delay)!;
               return (

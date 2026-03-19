@@ -78,7 +78,7 @@ function StatCard({ def, row }: StatCardProps) {
       <div className={`absolute left-0 right-0 top-0 h-0.5 ${def.accentBarClass}`} />
 
       {/* Label */}
-      <p className="text-xs font-medium uppercase tracking-wider text-gray-500">
+      <p className="text-xs font-medium uppercase tracking-wider text-gray-400">
         {def.label}
       </p>
 
@@ -90,7 +90,7 @@ function StatCard({ def, row }: StatCardProps) {
       </p>
 
       {/* Description */}
-      <p className="mt-2 text-xs text-gray-600">{def.description}</p>
+      <p className="mt-2 text-xs text-gray-400">{def.description}</p>
     </div>
   );
 }
@@ -108,10 +108,10 @@ export function SummaryStats({ data }: SummaryStatsProps) {
             key={def.label}
             className="flex flex-col rounded-2xl border border-gray-800 bg-gray-900 p-5"
           >
-            <p className="text-xs font-medium uppercase tracking-wider text-gray-500">
+            <p className="text-xs font-medium uppercase tracking-wider text-gray-400">
               {def.label}
             </p>
-            <p className="mt-3 text-2xl font-semibold text-gray-700">—</p>
+            <p className="mt-3 text-2xl font-semibold text-gray-500">—</p>
           </div>
         ))}
       </div>

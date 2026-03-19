@@ -10,6 +10,9 @@ export interface ScenarioManagerProps {
   scenarios: Scenario[];
   onSave: (name: string) => void;
   onDelete: (id: string) => void;
+  onExport: () => void;
+  onImport: () => void;
+  fileError: string | null;
 }
 
 // ---------------------------------------------------------------------------
@@ -56,7 +59,7 @@ function ScenarioItem({ scenario, onDelete }: ScenarioItemProps) {
 // ScenarioManager
 // ---------------------------------------------------------------------------
 
-export function ScenarioManager({ scenarios, onSave, onDelete }: ScenarioManagerProps) {
+export function ScenarioManager({ scenarios, onSave, onDelete, onExport, onImport, fileError }: ScenarioManagerProps) {
   const [name, setName] = useState(`Scenario ${scenarios.length + 1}`);
 
   const atLimit = scenarios.length >= SCENARIO_COLORS.length;
@@ -78,7 +81,7 @@ export function ScenarioManager({ scenarios, onSave, onDelete }: ScenarioManager
       <div className="mb-4 flex items-center justify-between">
         <div>
           <h2 className="text-base font-semibold text-gray-100">Scenarios</h2>
-          <p className="mt-0.5 text-xs text-gray-500">
+          <p className="mt-0.5 text-xs text-gray-400">
             Compare up to {SCENARIO_COLORS.length} configurations
           </p>
         </div>
@@ -101,6 +104,51 @@ export function ScenarioManager({ scenarios, onSave, onDelete }: ScenarioManager
         </div>
       </div>
 
+      {/* Export / Import toolbar */}
+      <div className="mb-4 flex gap-2">
+        <button
+          onClick={onExport}
+          disabled={scenarios.length === 0}
+          title="Save scenarios to a JSON file"
+          className="
+            flex flex-1 items-center justify-center gap-1.5 rounded-lg border border-gray-700
+            bg-gray-800 px-3 py-1.5 text-xs font-medium text-gray-300
+            transition-colors hover:border-teal-600 hover:text-teal-300
+            disabled:cursor-not-allowed disabled:opacity-40
+            focus:outline-none focus:ring-2 focus:ring-teal-500
+          "
+        >
+          <svg className="h-3.5 w-3.5" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M8 2v8M5 7l3 3 3-3" />
+            <path d="M2 11v2a1 1 0 001 1h10a1 1 0 001-1v-2" />
+          </svg>
+          Export
+        </button>
+        <button
+          onClick={onImport}
+          title="Load scenarios from a JSON file"
+          className="
+            flex flex-1 items-center justify-center gap-1.5 rounded-lg border border-gray-700
+            bg-gray-800 px-3 py-1.5 text-xs font-medium text-gray-300
+            transition-colors hover:border-teal-600 hover:text-teal-300
+            focus:outline-none focus:ring-2 focus:ring-teal-500
+          "
+        >
+          <svg className="h-3.5 w-3.5" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M8 10V2M5 5l3-3 3 3" />
+            <path d="M2 11v2a1 1 0 001 1h10a1 1 0 001-1v-2" />
+          </svg>
+          Import
+        </button>
+      </div>
+
+      {/* File error */}
+      {fileError && (
+        <p role="alert" className="mb-3 rounded-lg border border-red-900/40 bg-red-950/20 px-3 py-2 text-xs text-red-400">
+          {fileError}
+        </p>
+      )}
+
       {/* Saved scenarios */}
       {scenarios.length > 0 && (
         <div className="mb-4 flex flex-col gap-2">
@@ -119,10 +167,11 @@ export function ScenarioManager({ scenarios, onSave, onDelete }: ScenarioManager
             onChange={(e) => setName(e.target.value)}
             onKeyDown={handleKeyDown}
             placeholder="Scenario name…"
+            aria-label="Scenario name"
             maxLength={32}
             className="
               min-w-0 flex-1 rounded-lg border border-gray-700 bg-gray-800
-              px-3 py-2 text-sm text-gray-100 placeholder-gray-600
+              px-3 py-2 text-sm text-gray-100 placeholder-gray-400
               focus:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-500/40
             "
           />
@@ -140,7 +189,7 @@ export function ScenarioManager({ scenarios, onSave, onDelete }: ScenarioManager
           </button>
         </div>
       ) : (
-        <p className="rounded-lg border border-gray-800 bg-gray-800/50 px-3 py-2 text-center text-xs text-gray-500">
+        <p className="rounded-lg border border-gray-800 bg-gray-800/50 px-3 py-2 text-center text-xs text-gray-400">
           Delete a scenario to save a new one
         </p>
       )}

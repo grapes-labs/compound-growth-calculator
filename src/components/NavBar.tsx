@@ -7,7 +7,7 @@ const LINKS = [
 
 export function NavBar() {
   return (
-    <nav className="border-b border-gray-800 bg-gray-950">
+    <nav aria-label="Main navigation" className="border-b border-gray-800 bg-gray-950">
       <div className="mx-auto flex max-w-screen-xl items-center gap-8 px-4 sm:px-6 lg:px-8">
         {/* Brand */}
         <span className="py-4 text-sm font-semibold text-gray-100">

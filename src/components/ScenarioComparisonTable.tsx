@@ -130,10 +130,11 @@ export function ScenarioComparisonTable({ scenarios }: ScenarioComparisonTablePr
           {/* Column headers */}
           <thead>
             <tr>
-              <th className="w-44 pb-3 text-left text-xs font-medium uppercase tracking-wider text-gray-500" />
+              <th scope="col" className="w-44 pb-3 text-left text-xs font-medium uppercase tracking-wider text-gray-400" />
               {computed.map(({ scenario }) => (
                 <th
                   key={scenario.id}
+                  scope="col"
                   className="pb-3 text-right text-xs font-medium"
                 >
                   <span className="flex items-center justify-end gap-1.5">
@@ -176,7 +177,7 @@ function SectionDivider({ label, colSpan }: { label: string; colSpan: number }) 
     <tr>
       <td
         colSpan={colSpan}
-        className="border-t border-gray-800 pb-2 pt-4 text-xs font-semibold uppercase tracking-wider text-gray-600"
+        className="border-t border-gray-800 pb-2 pt-4 text-xs font-semibold uppercase tracking-wider text-gray-400"
       >
         {label}
       </td>

@@ -146,7 +146,7 @@ export function GrowthChart({ data }: GrowthChartProps) {
       </div>
 
       {/* Chart */}
-      <ResponsiveContainer width="100%" height={400}>
+      <ResponsiveContainer width="100%" height={400} aria-label="Stacked area chart showing portfolio contributions and interest earned over time">
         <AreaChart data={data} margin={{ top: 4, right: 4, left: 8, bottom: 0 }}>
           {/* Gradient definitions */}
           <defs>
