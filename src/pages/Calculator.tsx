@@ -1,0 +1,70 @@
+import { useMemo, useState } from 'react';
+import { InvestmentForm, type InvestmentInputs } from '../components/InvestmentForm';
+import { GrowthChart } from '../components/GrowthChart';
+import { SummaryStats } from '../components/SummaryStats';
+import { calculateYearlyBreakdown } from '../utils/compoundInterest';
+
+// ---------------------------------------------------------------------------
+// Defaults
+// ---------------------------------------------------------------------------
+
+const DEFAULT_INPUTS: InvestmentInputs = {
+  initialInvestment: 10_000,
+  monthlyContribution: 500,
+  annualReturnRate: 7,
+  horizonYears: 20,
+};
+
+// ---------------------------------------------------------------------------
+// Calculator page
+// ---------------------------------------------------------------------------
+
+export function Calculator() {
+  const [inputs, setInputs] = useState<InvestmentInputs>(DEFAULT_INPUTS);
+
+  const breakdown = useMemo(
+    () =>
+      calculateYearlyBreakdown(
+        inputs.initialInvestment,
+        inputs.monthlyContribution,
+        inputs.annualReturnRate / 100, // stored as percentage, convert to decimal
+        inputs.horizonYears,
+      ),
+    [inputs],
+  );
+
+  return (
+    <div className="min-h-screen bg-gray-950 px-4 py-10 text-gray-100 sm:px-6 lg:px-8">
+      {/* Page header */}
+      <header className="mx-auto mb-8 max-w-screen-xl">
+        <h1 className="text-2xl font-bold tracking-tight text-gray-100">
+          Compound Growth{' '}
+          <span className="bg-gradient-to-r from-teal-400 to-emerald-400 bg-clip-text text-transparent">
+            Calculator
+          </span>
+        </h1>
+        <p className="mt-1 text-sm text-gray-400">
+          See how your investments grow over time with the power of compounding.
+        </p>
+      </header>
+
+      <main className="mx-auto max-w-screen-xl space-y-6">
+        {/* Summary row */}
+        <SummaryStats data={breakdown} />
+
+        {/* Form + Chart */}
+        <div className="flex flex-col gap-6 lg:flex-row">
+          {/* Form — 1/3 width on desktop */}
+          <div className="w-full lg:w-1/3">
+            <InvestmentForm values={inputs} onChange={setInputs} />
+          </div>
+
+          {/* Chart — 2/3 width on desktop */}
+          <div className="w-full lg:w-2/3">
+            <GrowthChart data={breakdown} />
+          </div>
+        </div>
+      </main>
+    </div>
+  );
+}

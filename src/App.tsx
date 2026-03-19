@@ -1,9 +1,10 @@
 import { Routes, Route } from 'react-router-dom'
+import { Calculator } from './pages/Calculator'
 
 function App() {
   return (
     <Routes>
-      <Route path="/" element={<div className="p-8 text-2xl font-bold">Compound Growth</div>} />
+      <Route path="/" element={<Calculator />} />
     </Routes>
   )
 }
