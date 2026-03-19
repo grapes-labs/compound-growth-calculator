@@ -1,13 +1,15 @@
 import { useId } from 'react';
-import { formatCurrency, formatPercent } from '../utils/format';
+import { formatInputValue } from '../utils/formatCurrency';
+import { formatPercent } from '../utils/format';
+import { useCurrency } from '../contexts/CurrencyContext';
 
 // ---------------------------------------------------------------------------
 // Types
 // ---------------------------------------------------------------------------
 
 export interface InvestmentInputs {
-  initialInvestment: number;   // € 0 – 50 000
-  monthlyContribution: number; // € 0 – 5 000
+  initialInvestment: number;   // in selected currency, 0 – 50 000
+  monthlyContribution: number; // in selected currency, 0 – 5 000
   annualReturnRate: number;    // 1 – 15  (stored as percentage, e.g. 7 = 7%)
   horizonYears: number;        // 1 – 40
 }
@@ -18,7 +20,7 @@ interface FieldConfig {
   min: number;
   max: number;
   step: number;
-  format: (v: number) => string;
+  format: (v: number, currency: string) => string;
 }
 
 interface InvestmentFormProps {
@@ -37,7 +39,7 @@ const FIELDS: FieldConfig[] = [
     min: 0,
     max: 50_000,
     step: 500,
-    format: (v) => formatCurrency(v),
+    format: (v, currency) => formatInputValue(v, currency),
   },
   {
     key: 'monthlyContribution',
@@ -45,7 +47,7 @@ const FIELDS: FieldConfig[] = [
     min: 0,
     max: 5_000,
     step: 50,
-    format: (v) => formatCurrency(v),
+    format: (v, currency) => formatInputValue(v, currency),
   },
   {
     key: 'annualReturnRate',
@@ -53,7 +55,7 @@ const FIELDS: FieldConfig[] = [
     min: 1,
     max: 15,
     step: 0.5,
-    format: (v) => formatPercent(v),
+    format: (v, _currency) => formatPercent(v),
   },
   {
     key: 'horizonYears',
@@ -61,7 +63,7 @@ const FIELDS: FieldConfig[] = [
     min: 1,
     max: 40,
     step: 1,
-    format: (v) => `${v} yr${v === 1 ? '' : 's'}`,
+    format: (v, _currency) => `${v} yr${v === 1 ? '' : 's'}`,
   },
 ];
 
@@ -72,10 +74,11 @@ const FIELDS: FieldConfig[] = [
 interface SliderFieldProps {
   config: FieldConfig;
   value: number;
+  currency: string;
   onChange: (value: number) => void;
 }
 
-function SliderField({ config, value, onChange }: SliderFieldProps) {
+function SliderField({ config, value, currency, onChange }: SliderFieldProps) {
   const { label, min, max, step, format } = config;
   const sliderId = useId();
   const numberId = useId();
@@ -99,13 +102,12 @@ function SliderField({ config, value, onChange }: SliderFieldProps) {
           {label}
         </label>
         <span className="text-sm font-semibold text-teal-400 tabular-nums">
-          {format(value)}
+          {format(value, currency)}
         </span>
       </div>
 
       {/* Slider */}
       <div className="relative flex items-center">
-        {/* Filled track behind the thumb */}
         <div
           className="pointer-events-none absolute left-0 h-1 rounded-full bg-gradient-to-r from-teal-500 to-emerald-400"
           style={{ width: `${pct}%` }}
@@ -155,7 +157,9 @@ function SliderField({ config, value, onChange }: SliderFieldProps) {
 
       {/* Min / number input / max row */}
       <div className="flex items-center justify-between gap-2">
-        <span className="text-xs text-gray-500 dark:text-gray-400 tabular-nums">{format(min)}</span>
+        <span className="text-xs text-gray-500 dark:text-gray-400 tabular-nums">
+          {format(min, currency)}
+        </span>
 
         <input
           id={numberId}
@@ -177,7 +181,9 @@ function SliderField({ config, value, onChange }: SliderFieldProps) {
           "
         />
 
-        <span className="text-xs text-gray-500 dark:text-gray-400 tabular-nums">{format(max)}</span>
+        <span className="text-xs text-gray-500 dark:text-gray-400 tabular-nums">
+          {format(max, currency)}
+        </span>
       </div>
     </div>
   );
@@ -188,6 +194,8 @@ function SliderField({ config, value, onChange }: SliderFieldProps) {
 // ---------------------------------------------------------------------------
 
 export function InvestmentForm({ values, onChange }: InvestmentFormProps) {
+  const { currency } = useCurrency();
+
   function handleFieldChange(key: keyof InvestmentInputs, value: number) {
     onChange({ ...values, [key]: value });
   }
@@ -204,6 +212,7 @@ export function InvestmentForm({ values, onChange }: InvestmentFormProps) {
             key={field.key}
             config={field}
             value={values[field.key]}
+            currency={currency}
             onChange={(v) => handleFieldChange(field.key, v)}
           />
         ))}

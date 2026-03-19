@@ -14,9 +14,12 @@ import {
 import { NavBar } from '../components/NavBar';
 import { InvestmentForm, type InvestmentInputs } from '../components/InvestmentForm';
 import { delayPenalty } from '../utils/compoundInterest';
-import { formatCurrency, formatCurrencyCompact, formatPercent } from '../utils/format';
+import { formatCurrency, formatCurrencyCompact } from '../utils/formatCurrency';
+import { formatPercent } from '../utils/format';
+import { toEur } from '../utils/exchangeRates';
 import { useCountUp } from '../hooks/useCountUp';
 import { useChartColors } from '../contexts/ThemeContext';
+import { useCurrency } from '../contexts/CurrencyContext';
 
 // ---------------------------------------------------------------------------
 // Constants
@@ -30,9 +33,9 @@ const DEFAULT_INPUTS: InvestmentInputs = {
 };
 
 const DELAY_SCENARIOS = [
-  { delay: 0, label: 'Start Today',     color: '#2dd4bf' },
-  { delay: 2, label: 'Wait 2 Years',    color: '#fbbf24' },
-  { delay: 5, label: 'Wait 5 Years',    color: '#f97316' },
+  { delay: 0,  label: 'Start Today',    color: '#2dd4bf' },
+  { delay: 2,  label: 'Wait 2 Years',   color: '#fbbf24' },
+  { delay: 5,  label: 'Wait 5 Years',   color: '#f97316' },
   { delay: 10, label: 'Wait 10 Years',  color: '#fb7185' },
 ] as const;
 
@@ -64,8 +67,8 @@ const IMPACT_SCENARIOS = [
 interface ChartPoint {
   label: string;
   delay: number;
-  balance: number;
-  costOfDelay: number;
+  balance: number;       // EUR value
+  costOfDelay: number;   // EUR value
   percentageLost: number;
   color: string;
 }
@@ -85,9 +88,10 @@ interface PenaltyResult {
 interface TooltipContentProps {
   active?: boolean;
   payload?: Array<{ payload?: unknown }>;
+  currency: string;
 }
 
-function DelayTooltip({ active, payload }: TooltipContentProps) {
+function DelayTooltip({ active, payload, currency }: TooltipContentProps) {
   if (!active || !payload?.length) return null;
   const point = payload[0].payload as ChartPoint;
 
@@ -100,7 +104,7 @@ function DelayTooltip({ active, payload }: TooltipContentProps) {
         <div className="flex items-center justify-between gap-8">
           <span className="text-xs text-gray-500 dark:text-gray-400">Final Balance</span>
           <span className="tabular-nums text-sm font-semibold text-gray-900 dark:text-gray-100">
-            {formatCurrency(point.balance)}
+            {formatCurrency(point.balance, currency)}
           </span>
         </div>
         {point.delay > 0 && (
@@ -109,7 +113,7 @@ function DelayTooltip({ active, payload }: TooltipContentProps) {
             <div className="flex items-center justify-between gap-8">
               <span className="text-xs text-gray-500 dark:text-gray-400">Lost to delay</span>
               <span className="tabular-nums text-sm font-semibold text-rose-400">
-                −{formatCurrency(point.costOfDelay)}
+                −{formatCurrency(point.costOfDelay, currency)}
               </span>
             </div>
             <div className="flex items-center justify-between gap-8">
@@ -134,9 +138,10 @@ interface ImpactCardProps {
   borderClass: string;
   bgClass: string;
   textClass: string;
+  currency: string;
 }
 
-function ImpactCard({ result, borderClass, bgClass, textClass }: ImpactCardProps) {
+function ImpactCard({ result, borderClass, bgClass, textClass, currency }: ImpactCardProps) {
   const animatedCost = useCountUp(result.costOfDelay);
   const animatedPct  = useCountUp(result.percentageLost);
 
@@ -146,7 +151,7 @@ function ImpactCard({ result, borderClass, bgClass, textClass }: ImpactCardProps
         Wait {result.delay} years
       </p>
       <p className="mt-3 text-2xl font-bold tabular-nums text-gray-900 dark:text-gray-100">
-        −{formatCurrency(animatedCost)}
+        −{formatCurrency(animatedCost, currency)}
       </p>
       <p className="mt-0.5 text-xs text-gray-500 dark:text-gray-400">less than starting today</p>
       <p className={`mt-3 text-sm font-semibold tabular-nums ${textClass}`}>
@@ -163,20 +168,21 @@ function ImpactCard({ result, borderClass, bgClass, textClass }: ImpactCardProps
 export function DelayPenalty() {
   const [inputs, setInputs] = useState<InvestmentInputs>(DEFAULT_INPUTS);
   const colors = useChartColors();
+  const { currency } = useCurrency();
 
   const penalties = useMemo<PenaltyResult[]>(
     () =>
       DELAY_SCENARIOS.map(({ delay }) => ({
         delay,
         ...delayPenalty(
-          inputs.initialInvestment,
-          inputs.monthlyContribution,
+          toEur(inputs.initialInvestment, currency),
+          toEur(inputs.monthlyContribution, currency),
           inputs.annualReturnRate / 100,
           inputs.horizonYears,
           delay,
         ),
       })),
-    [inputs],
+    [inputs, currency],
   );
 
   const chartData: ChartPoint[] = DELAY_SCENARIOS.map(({ delay, label, color }, i) => ({
@@ -189,7 +195,7 @@ export function DelayPenalty() {
   }));
 
   const startTodayBalance = penalties[0].balanceIfStartNow;
-  const penalty5yr        = penalties[2]; // delay=5 is index 2
+  const penalty5yr        = penalties[2];
   const animated5yrCost   = useCountUp(penalty5yr.costOfDelay);
 
   return (
@@ -220,7 +226,7 @@ export function DelayPenalty() {
             <p className="mt-2 text-3xl font-bold leading-tight text-gray-900 dark:text-gray-100">
               Waiting 5 years costs you{' '}
               <span className="tabular-nums text-rose-400">
-                {formatCurrency(animated5yrCost)}
+                {formatCurrency(animated5yrCost, currency)}
               </span>
             </p>
             <p className="mt-1.5 text-sm text-gray-500 dark:text-gray-400">
@@ -234,12 +240,10 @@ export function DelayPenalty() {
 
           {/* Form + chart */}
           <div className="flex flex-col gap-6 lg:flex-row">
-            {/* Left — inputs */}
             <div className="w-full lg:w-1/3">
               <InvestmentForm values={inputs} onChange={setInputs} />
             </div>
 
-            {/* Right — bar chart */}
             <div className="w-full lg:w-2/3">
               <div className="rounded-2xl border border-gray-200 bg-white p-6 dark:border-gray-800 dark:bg-gray-900">
                 <div className="mb-6">
@@ -273,16 +277,15 @@ export function DelayPenalty() {
                       tick={{ fill: colors.tick, fontSize: 12 }}
                       tickLine={false}
                       axisLine={false}
-                      tickFormatter={(v: number) => formatCurrencyCompact(v)}
+                      tickFormatter={(v: number) => formatCurrencyCompact(v, currency)}
                       width={72}
                     />
 
                     <Tooltip
-                      content={<DelayTooltip />}
+                      content={<DelayTooltip currency={currency} />}
                       cursor={{ fill: '#00000008' }}
                     />
 
-                    {/* Dashed reference line at "start today" potential */}
                     <ReferenceLine
                       y={startTodayBalance}
                       stroke="#2dd4bf"
@@ -297,7 +300,7 @@ export function DelayPenalty() {
                       <LabelList
                         dataKey="balance"
                         position="top"
-                        formatter={(v: unknown) => formatCurrencyCompact(v as number)}
+                        formatter={(v: unknown) => formatCurrencyCompact(v as number, currency)}
                         style={{ fill: colors.tick, fontSize: 11, fontWeight: 500 }}
                       />
                     </Bar>
@@ -318,10 +321,18 @@ export function DelayPenalty() {
                   borderClass={card.borderClass}
                   bgClass={card.bgClass}
                   textClass={card.textClass}
+                  currency={currency}
                 />
               );
             })}
           </div>
+
+          {/* Exchange rate disclaimer */}
+          {currency !== 'EUR' && (
+            <p className="text-center text-xs text-gray-400 dark:text-gray-600">
+              Exchange rates are approximate and for illustrative purposes only.
+            </p>
+          )}
 
         </div>
       </div>

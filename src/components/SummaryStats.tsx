@@ -1,6 +1,8 @@
 import { useCountUp } from '../hooks/useCountUp';
 import { type YearlyBreakdown } from '../utils/compoundInterest';
-import { formatCurrency, formatMultiple } from '../utils/format';
+import { formatCurrency } from '../utils/formatCurrency';
+import { formatMultiple } from '../utils/format';
+import { useCurrency } from '../contexts/CurrencyContext';
 
 // ---------------------------------------------------------------------------
 // Types
@@ -18,46 +20,6 @@ interface StatCardDef {
   getValue: (row: YearlyBreakdown) => number;
   format: (v: number) => string;
 }
-
-// ---------------------------------------------------------------------------
-// Card definitions
-// ---------------------------------------------------------------------------
-
-const CARDS: StatCardDef[] = [
-  {
-    label: 'Final Balance',
-    description: 'Total portfolio value at end of horizon',
-    accentClass: 'text-teal-400',
-    accentBarClass: 'bg-teal-500',
-    getValue: (row) => row.balance,
-    format: formatCurrency,
-  },
-  {
-    label: 'Total Contributed',
-    description: 'Principal + all monthly contributions',
-    accentClass: 'text-gray-900 dark:text-gray-100',
-    accentBarClass: 'bg-gray-600',
-    getValue: (row) => row.totalContributed,
-    format: formatCurrency,
-  },
-  {
-    label: 'Interest Earned',
-    description: 'Pure compound growth above contributions',
-    accentClass: 'text-emerald-400',
-    accentBarClass: 'bg-emerald-500',
-    getValue: (row) => row.totalInterest,
-    format: formatCurrency,
-  },
-  {
-    label: 'Return Multiple',
-    description: 'Interest earned per euro contributed',
-    accentClass: 'text-emerald-400',
-    accentBarClass: 'bg-gradient-to-r from-teal-500 to-emerald-400',
-    getValue: (row) =>
-      row.totalContributed > 0 ? row.totalInterest / row.totalContributed : 0,
-    format: formatMultiple,
-  },
-];
 
 // ---------------------------------------------------------------------------
 // StatCard sub-component
@@ -83,9 +45,7 @@ function StatCard({ def, row }: StatCardProps) {
       </p>
 
       {/* Animated value */}
-      <p
-        className={`mt-3 text-2xl font-semibold tabular-nums leading-none ${def.accentClass}`}
-      >
+      <p className={`mt-3 text-2xl font-semibold tabular-nums leading-none ${def.accentClass}`}>
         {def.format(animated)}
       </p>
 
@@ -100,6 +60,44 @@ function StatCard({ def, row }: StatCardProps) {
 // ---------------------------------------------------------------------------
 
 export function SummaryStats({ data }: SummaryStatsProps) {
+  const { currency } = useCurrency();
+
+  const CARDS: StatCardDef[] = [
+    {
+      label: 'Final Balance',
+      description: 'Total portfolio value at end of horizon',
+      accentClass: 'text-teal-400',
+      accentBarClass: 'bg-teal-500',
+      getValue: (row) => row.balance,
+      format: (v) => formatCurrency(v, currency),
+    },
+    {
+      label: 'Total Contributed',
+      description: 'Principal + all monthly contributions',
+      accentClass: 'text-gray-900 dark:text-gray-100',
+      accentBarClass: 'bg-gray-600',
+      getValue: (row) => row.totalContributed,
+      format: (v) => formatCurrency(v, currency),
+    },
+    {
+      label: 'Interest Earned',
+      description: 'Pure compound growth above contributions',
+      accentClass: 'text-emerald-400',
+      accentBarClass: 'bg-emerald-500',
+      getValue: (row) => row.totalInterest,
+      format: (v) => formatCurrency(v, currency),
+    },
+    {
+      label: 'Return Multiple',
+      description: 'Interest earned per unit contributed',
+      accentClass: 'text-emerald-400',
+      accentBarClass: 'bg-gradient-to-r from-teal-500 to-emerald-400',
+      getValue: (row) =>
+        row.totalContributed > 0 ? row.totalInterest / row.totalContributed : 0,
+      format: formatMultiple,
+    },
+  ];
+
   if (data.length === 0) {
     return (
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">

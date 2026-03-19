@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { type Scenario, SCENARIO_COLORS } from '../types/scenario';
-import { formatCurrency } from '../utils/format';
+import { formatCurrency } from '../utils/formatCurrency';
+import { useCurrency } from '../contexts/CurrencyContext';
 
 // ---------------------------------------------------------------------------
 // Types
@@ -21,27 +22,25 @@ export interface ScenarioManagerProps {
 
 interface ScenarioItemProps {
   scenario: Scenario;
+  currency: string;
   onDelete: (id: string) => void;
 }
 
-function ScenarioItem({ scenario, onDelete }: ScenarioItemProps) {
+function ScenarioItem({ scenario, currency, onDelete }: ScenarioItemProps) {
   return (
     <div className="flex items-center gap-3 rounded-xl border border-gray-200 bg-gray-50 px-3 py-2.5 dark:border-gray-800 dark:bg-gray-800/50">
-      {/* Color swatch */}
       <span
         className="h-2.5 w-2.5 shrink-0 rounded-full"
         style={{ backgroundColor: scenario.color }}
       />
 
-      {/* Name + balance */}
       <div className="min-w-0 flex-1">
         <p className="truncate text-sm font-medium text-gray-900 dark:text-gray-100">{scenario.name}</p>
         <p className="tabular-nums text-xs text-gray-400 dark:text-gray-500">
-          {formatCurrency(scenario.finalBalance)}
+          {formatCurrency(scenario.finalBalance, currency)}
         </p>
       </div>
 
-      {/* Delete */}
       <button
         onClick={() => onDelete(scenario.id)}
         aria-label={`Remove ${scenario.name}`}
@@ -61,6 +60,7 @@ function ScenarioItem({ scenario, onDelete }: ScenarioItemProps) {
 
 export function ScenarioManager({ scenarios, onSave, onDelete, onExport, onImport, fileError }: ScenarioManagerProps) {
   const [name, setName] = useState(`Scenario ${scenarios.length + 1}`);
+  const { currency } = useCurrency();
 
   const atLimit = scenarios.length >= SCENARIO_COLORS.length;
   const canSave = name.trim().length > 0 && !atLimit;
@@ -85,7 +85,6 @@ export function ScenarioManager({ scenarios, onSave, onDelete, onExport, onImpor
             Compare up to {SCENARIO_COLORS.length} configurations
           </p>
         </div>
-        {/* Slot indicators */}
         <div className="flex gap-1.5">
           {Array.from({ length: SCENARIO_COLORS.length }).map((_, i) => (
             <span
@@ -95,10 +94,7 @@ export function ScenarioManager({ scenarios, onSave, onDelete, onExport, onImpor
                   ? 'h-2 w-2 rounded-full'
                   : 'h-2 w-2 rounded-full border border-gray-300 dark:border-gray-700'
               }
-              style={{
-                backgroundColor:
-                  i < scenarios.length ? SCENARIO_COLORS[i] : undefined,
-              }}
+              style={{ backgroundColor: i < scenarios.length ? SCENARIO_COLORS[i] : undefined }}
             />
           ))}
         </div>
@@ -157,7 +153,7 @@ export function ScenarioManager({ scenarios, onSave, onDelete, onExport, onImpor
       {scenarios.length > 0 && (
         <div className="mb-4 flex flex-col gap-2">
           {scenarios.map((s) => (
-            <ScenarioItem key={s.id} scenario={s} onDelete={onDelete} />
+            <ScenarioItem key={s.id} scenario={s} currency={currency} onDelete={onDelete} />
           ))}
         </div>
       )}

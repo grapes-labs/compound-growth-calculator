@@ -8,8 +8,9 @@ import {
   ResponsiveContainer,
 } from 'recharts';
 import { type YearlyBreakdown } from '../utils/compoundInterest';
-import { formatCurrency, formatCurrencyCompact } from '../utils/format';
+import { formatCurrency, formatCurrencyCompact } from '../utils/formatCurrency';
 import { useChartColors } from '../contexts/ThemeContext';
+import { useCurrency } from '../contexts/CurrencyContext';
 
 // ---------------------------------------------------------------------------
 // Types
@@ -26,9 +27,10 @@ export interface GrowthChartProps {
 interface TooltipContentProps {
   active?: boolean;
   payload?: Array<{ payload?: unknown }>;
+  currency: string;
 }
 
-function CustomTooltip({ active, payload }: TooltipContentProps) {
+function CustomTooltip({ active, payload, currency }: TooltipContentProps) {
   if (!active || !payload?.length) return null;
 
   const row = payload[0].payload as YearlyBreakdown;
@@ -41,20 +43,20 @@ function CustomTooltip({ active, payload }: TooltipContentProps) {
       <div className="flex flex-col gap-1.5">
         <TooltipRow
           label="Total Balance"
-          value={row.balance}
+          value={formatCurrency(row.balance, currency)}
           className="text-gray-900 dark:text-gray-100"
           bold
         />
         <div className="my-1 border-t border-gray-200 dark:border-gray-700" />
         <TooltipRow
           label="Contributed"
-          value={row.totalContributed}
+          value={formatCurrency(row.totalContributed, currency)}
           swatch="#2dd4bf"
           className="text-teal-300"
         />
         <TooltipRow
           label="Interest Earned"
-          value={row.totalInterest}
+          value={formatCurrency(row.totalInterest, currency)}
           swatch="#34d399"
           className="text-emerald-400"
         />
@@ -65,7 +67,7 @@ function CustomTooltip({ active, payload }: TooltipContentProps) {
 
 interface TooltipRowProps {
   label: string;
-  value: number;
+  value: string;
   className?: string;
   swatch?: string;
   bold?: boolean;
@@ -83,10 +85,8 @@ function TooltipRow({ label, value, className = '', swatch, bold }: TooltipRowPr
         )}
         {label}
       </span>
-      <span
-        className={`tabular-nums text-sm ${bold ? 'font-semibold' : 'font-medium'} ${className}`}
-      >
-        {formatCurrency(value)}
+      <span className={`tabular-nums text-sm ${bold ? 'font-semibold' : 'font-medium'} ${className}`}>
+        {value}
       </span>
     </div>
   );
@@ -125,6 +125,7 @@ function LegendItem({ color, label }: LegendItemProps) {
 
 export function GrowthChart({ data }: GrowthChartProps) {
   const colors = useChartColors();
+  const { currency } = useCurrency();
 
   if (data.length === 0) {
     return (
@@ -150,7 +151,6 @@ export function GrowthChart({ data }: GrowthChartProps) {
       {/* Chart */}
       <ResponsiveContainer width="100%" height={400} aria-label="Stacked area chart showing portfolio contributions and interest earned over time">
         <AreaChart data={data} margin={{ top: 4, right: 4, left: 8, bottom: 0 }}>
-          {/* Gradient definitions */}
           <defs>
             <linearGradient id="gradContributed" x1="0" y1="0" x2="0" y2="1">
               <stop offset="5%" stopColor="#14b8a6" stopOpacity={0.5} />
@@ -179,16 +179,15 @@ export function GrowthChart({ data }: GrowthChartProps) {
             tick={{ fill: colors.tick, fontSize: 12 }}
             tickLine={false}
             axisLine={false}
-            tickFormatter={(v: number) => formatCurrencyCompact(v)}
+            tickFormatter={(v: number) => formatCurrencyCompact(v, currency)}
             width={72}
           />
 
           <Tooltip
-            content={<CustomTooltip />}
+            content={<CustomTooltip currency={currency} />}
             cursor={{ stroke: colors.axis, strokeWidth: 1, strokeDasharray: '4 4' }}
           />
 
-          {/* Base area: total contributed */}
           <Area
             type="monotone"
             dataKey="totalContributed"
@@ -204,7 +203,6 @@ export function GrowthChart({ data }: GrowthChartProps) {
             animationEasing="ease-out"
           />
 
-          {/* Top area: interest earned (stacked above contributed) */}
           <Area
             type="monotone"
             dataKey="totalInterest"

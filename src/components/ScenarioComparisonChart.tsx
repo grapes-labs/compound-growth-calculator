@@ -10,8 +10,9 @@ import {
 } from 'recharts';
 import { type Scenario } from '../types/scenario';
 import { calculateYearlyBreakdown } from '../utils/compoundInterest';
-import { formatCurrency, formatCurrencyCompact } from '../utils/format';
+import { formatCurrency, formatCurrencyCompact } from '../utils/formatCurrency';
 import { useChartColors } from '../contexts/ThemeContext';
+import { useCurrency } from '../contexts/CurrencyContext';
 
 // ---------------------------------------------------------------------------
 // Types
@@ -21,7 +22,6 @@ export interface ScenarioComparisonChartProps {
   scenarios: Scenario[];
 }
 
-// Each data point has a `year` key plus one key per scenario id.
 type ChartPoint = Record<string, number>;
 
 // ---------------------------------------------------------------------------
@@ -61,9 +61,10 @@ interface ComparisonTooltipProps {
   payload?: Array<{ dataKey?: string | number; value?: number }>;
   label?: string | number;
   scenarios: Scenario[];
+  currency: string;
 }
 
-function ComparisonTooltip({ active, payload, label, scenarios }: ComparisonTooltipProps) {
+function ComparisonTooltip({ active, payload, label, scenarios, currency }: ComparisonTooltipProps) {
   if (!active || !payload?.length) return null;
 
   const year = label as number;
@@ -87,14 +88,11 @@ function ComparisonTooltip({ active, payload, label, scenarios }: ComparisonTool
           return (
             <div key={s.id} className="flex items-center justify-between gap-8">
               <span className="flex items-center gap-1.5 text-xs text-gray-500 dark:text-gray-400">
-                <span
-                  className="inline-block h-2 w-2 rounded-full"
-                  style={{ backgroundColor: s.color }}
-                />
+                <span className="inline-block h-2 w-2 rounded-full" style={{ backgroundColor: s.color }} />
                 {s.name}
               </span>
               <span className="tabular-nums text-sm font-medium text-gray-900 dark:text-gray-100">
-                {formatCurrency(value)}
+                {formatCurrency(value, currency)}
               </span>
             </div>
           );
@@ -113,10 +111,7 @@ function ChartLegend({ scenarios }: { scenarios: Scenario[] }) {
     <div className="flex flex-wrap gap-4">
       {scenarios.map((s) => (
         <div key={s.id} className="flex items-center gap-1.5">
-          <span
-            className="inline-block h-0.5 w-4 rounded-full"
-            style={{ backgroundColor: s.color }}
-          />
+          <span className="inline-block h-0.5 w-4 rounded-full" style={{ backgroundColor: s.color }} />
           <span className="text-xs text-gray-500 dark:text-gray-400">{s.name}</span>
         </div>
       ))}
@@ -131,6 +126,7 @@ function ChartLegend({ scenarios }: { scenarios: Scenario[] }) {
 export function ScenarioComparisonChart({ scenarios }: ScenarioComparisonChartProps) {
   const chartData = useMemo(() => buildChartData(scenarios), [scenarios]);
   const colors = useChartColors();
+  const { currency } = useCurrency();
 
   return (
     <div className="rounded-2xl border border-gray-200 bg-white p-6 dark:border-gray-800 dark:bg-gray-900">
@@ -161,12 +157,12 @@ export function ScenarioComparisonChart({ scenarios }: ScenarioComparisonChartPr
             tick={{ fill: colors.tick, fontSize: 12 }}
             tickLine={false}
             axisLine={false}
-            tickFormatter={(v: number) => formatCurrencyCompact(v)}
+            tickFormatter={(v: number) => formatCurrencyCompact(v, currency)}
             width={72}
           />
 
           <Tooltip
-            content={<ComparisonTooltip scenarios={scenarios} />}
+            content={<ComparisonTooltip scenarios={scenarios} currency={currency} />}
             cursor={{ stroke: colors.axis, strokeWidth: 1, strokeDasharray: '4 4' }}
           />
 

@@ -1,7 +1,9 @@
 import { useMemo } from 'react';
 import { type Scenario } from '../types/scenario';
 import { calculateYearlyBreakdown } from '../utils/compoundInterest';
-import { formatCurrency, formatMultiple, formatPercent } from '../utils/format';
+import { formatCurrency } from '../utils/formatCurrency';
+import { formatMultiple, formatPercent } from '../utils/format';
+import { useCurrency } from '../contexts/CurrencyContext';
 
 // ---------------------------------------------------------------------------
 // Types
@@ -23,67 +25,64 @@ interface RowDef {
   label: string;
   section: 'params' | 'results';
   getValue: (c: ComputedScenario) => number;
-  format: (v: number) => string;
-  /** When true, the highest value across scenarios is highlighted. */
+  format: (v: number, currency: string) => string;
   highlightMax?: boolean;
 }
 
 // ---------------------------------------------------------------------------
-// Row definitions
+// Row definitions (currency-agnostic; format fn receives currency at render)
 // ---------------------------------------------------------------------------
 
 const ROWS: RowDef[] = [
-  // — Parameters —
   {
     label: 'Initial Investment',
     section: 'params',
     getValue: (c) => c.scenario.inputs.initialInvestment,
-    format: formatCurrency,
+    format: (v, currency) => formatCurrency(v, currency),
   },
   {
     label: 'Monthly Contribution',
     section: 'params',
     getValue: (c) => c.scenario.inputs.monthlyContribution,
-    format: formatCurrency,
+    format: (v, currency) => formatCurrency(v, currency),
   },
   {
     label: 'Annual Return Rate',
     section: 'params',
     getValue: (c) => c.scenario.inputs.annualReturnRate,
-    format: (v) => formatPercent(v),
+    format: (v, _currency) => formatPercent(v),
   },
   {
     label: 'Time Horizon',
     section: 'params',
     getValue: (c) => c.scenario.inputs.horizonYears,
-    format: (v) => `${v} yr${v === 1 ? '' : 's'}`,
+    format: (v, _currency) => `${v} yr${v === 1 ? '' : 's'}`,
   },
-  // — Results —
   {
     label: 'Final Balance',
     section: 'results',
     getValue: (c) => c.finalBalance,
-    format: formatCurrency,
+    format: (v, currency) => formatCurrency(v, currency),
     highlightMax: true,
   },
   {
     label: 'Total Contributed',
     section: 'results',
     getValue: (c) => c.totalContributed,
-    format: formatCurrency,
+    format: (v, currency) => formatCurrency(v, currency),
   },
   {
     label: 'Interest Earned',
     section: 'results',
     getValue: (c) => c.totalInterest,
-    format: formatCurrency,
+    format: (v, currency) => formatCurrency(v, currency),
     highlightMax: true,
   },
   {
     label: 'Return Multiple',
     section: 'results',
     getValue: (c) => c.returnMultiple,
-    format: formatMultiple,
+    format: (v, _currency) => formatMultiple(v),
     highlightMax: true,
   },
 ];
@@ -117,6 +116,7 @@ function computeScenario(scenario: Scenario): ComputedScenario {
 
 export function ScenarioComparisonTable({ scenarios }: ScenarioComparisonTableProps) {
   const computed = useMemo(() => scenarios.map(computeScenario), [scenarios]);
+  const { currency } = useCurrency();
 
   const paramRows = ROWS.filter((r) => r.section === 'params');
   const resultRows = ROWS.filter((r) => r.section === 'results');
@@ -127,21 +127,13 @@ export function ScenarioComparisonTable({ scenarios }: ScenarioComparisonTablePr
 
       <div className="overflow-x-auto">
         <table className="w-full min-w-[480px] border-collapse text-sm">
-          {/* Column headers */}
           <thead>
             <tr>
               <th scope="col" className="w-44 pb-3 text-left text-xs font-medium uppercase tracking-wider text-gray-500 dark:text-gray-400" />
               {computed.map(({ scenario }) => (
-                <th
-                  key={scenario.id}
-                  scope="col"
-                  className="pb-3 text-right text-xs font-medium"
-                >
+                <th key={scenario.id} scope="col" className="pb-3 text-right text-xs font-medium">
                   <span className="flex items-center justify-end gap-1.5">
-                    <span
-                      className="inline-block h-2 w-2 rounded-full"
-                      style={{ backgroundColor: scenario.color }}
-                    />
+                    <span className="inline-block h-2 w-2 rounded-full" style={{ backgroundColor: scenario.color }} />
                     <span className="text-gray-700 dark:text-gray-300">{scenario.name}</span>
                   </span>
                 </th>
@@ -150,16 +142,14 @@ export function ScenarioComparisonTable({ scenarios }: ScenarioComparisonTablePr
           </thead>
 
           <tbody>
-            {/* Parameters section */}
             <SectionDivider label="Parameters" colSpan={computed.length + 1} />
             {paramRows.map((row) => (
-              <TableRow key={row.label} row={row} computed={computed} />
+              <TableRow key={row.label} row={row} computed={computed} currency={currency} />
             ))}
 
-            {/* Results section */}
             <SectionDivider label="Results" colSpan={computed.length + 1} />
             {resultRows.map((row) => (
-              <TableRow key={row.label} row={row} computed={computed} />
+              <TableRow key={row.label} row={row} computed={computed} currency={currency} />
             ))}
           </tbody>
         </table>
@@ -188,35 +178,26 @@ function SectionDivider({ label, colSpan }: { label: string; colSpan: number }) 
 interface TableRowProps {
   row: RowDef;
   computed: ComputedScenario[];
+  currency: string;
 }
 
-function TableRow({ row, computed }: TableRowProps) {
+function TableRow({ row, computed, currency }: TableRowProps) {
   const values = computed.map((c) => row.getValue(c));
   const maxValue = row.highlightMax ? Math.max(...values) : -Infinity;
 
   return (
     <tr className="border-t border-gray-200/60 transition-colors hover:bg-gray-50 dark:border-gray-800/60 dark:hover:bg-gray-800/30">
-      {/* Metric label */}
       <td className="py-2.5 pr-4 text-xs font-medium text-gray-500 dark:text-gray-400">{row.label}</td>
 
-      {/* Values */}
       {computed.map((c, i) => {
         const value = values[i];
         const isBest = row.highlightMax && value === maxValue && computed.length > 1;
         return (
           <td key={c.scenario.id} className="py-2.5 pl-4 text-right tabular-nums">
-            <span
-              className={
-                isBest
-                  ? 'font-semibold text-emerald-400'
-                  : 'font-normal text-gray-700 dark:text-gray-300'
-              }
-            >
-              {row.format(value)}
+            <span className={isBest ? 'font-semibold text-emerald-400' : 'font-normal text-gray-700 dark:text-gray-300'}>
+              {row.format(value, currency)}
             </span>
-            {isBest && (
-              <span className="ml-1.5 text-xs text-emerald-600">↑</span>
-            )}
+            {isBest && <span className="ml-1.5 text-xs text-emerald-600">↑</span>}
           </td>
         );
       })}
