@@ -1,0 +1,130 @@
+import { useCountUp } from '../hooks/useCountUp';
+import { type YearlyBreakdown } from '../utils/compoundInterest';
+import { formatCurrency, formatMultiple } from '../utils/format';
+
+// ---------------------------------------------------------------------------
+// Types
+// ---------------------------------------------------------------------------
+
+export interface SummaryStatsProps {
+  data: YearlyBreakdown[];
+}
+
+interface StatCardDef {
+  label: string;
+  description: string;
+  accentClass: string;
+  accentBarClass: string;
+  getValue: (row: YearlyBreakdown) => number;
+  format: (v: number) => string;
+}
+
+// ---------------------------------------------------------------------------
+// Card definitions
+// ---------------------------------------------------------------------------
+
+const CARDS: StatCardDef[] = [
+  {
+    label: 'Final Balance',
+    description: 'Total portfolio value at end of horizon',
+    accentClass: 'text-teal-400',
+    accentBarClass: 'bg-teal-500',
+    getValue: (row) => row.balance,
+    format: formatCurrency,
+  },
+  {
+    label: 'Total Contributed',
+    description: 'Principal + all monthly contributions',
+    accentClass: 'text-gray-100',
+    accentBarClass: 'bg-gray-600',
+    getValue: (row) => row.totalContributed,
+    format: formatCurrency,
+  },
+  {
+    label: 'Interest Earned',
+    description: 'Pure compound growth above contributions',
+    accentClass: 'text-emerald-400',
+    accentBarClass: 'bg-emerald-500',
+    getValue: (row) => row.totalInterest,
+    format: formatCurrency,
+  },
+  {
+    label: 'Return Multiple',
+    description: 'Interest earned per euro contributed',
+    accentClass: 'text-emerald-400',
+    accentBarClass: 'bg-gradient-to-r from-teal-500 to-emerald-400',
+    getValue: (row) =>
+      row.totalContributed > 0 ? row.totalInterest / row.totalContributed : 0,
+    format: formatMultiple,
+  },
+];
+
+// ---------------------------------------------------------------------------
+// StatCard sub-component
+// ---------------------------------------------------------------------------
+
+interface StatCardProps {
+  def: StatCardDef;
+  row: YearlyBreakdown;
+}
+
+function StatCard({ def, row }: StatCardProps) {
+  const target = def.getValue(row);
+  const animated = useCountUp(target);
+
+  return (
+    <div className="relative flex flex-col overflow-hidden rounded-2xl border border-gray-800 bg-gray-900 p-5">
+      {/* Accent bar */}
+      <div className={`absolute left-0 right-0 top-0 h-0.5 ${def.accentBarClass}`} />
+
+      {/* Label */}
+      <p className="text-xs font-medium uppercase tracking-wider text-gray-500">
+        {def.label}
+      </p>
+
+      {/* Animated value */}
+      <p
+        className={`mt-3 text-2xl font-semibold tabular-nums leading-none ${def.accentClass}`}
+      >
+        {def.format(animated)}
+      </p>
+
+      {/* Description */}
+      <p className="mt-2 text-xs text-gray-600">{def.description}</p>
+    </div>
+  );
+}
+
+// ---------------------------------------------------------------------------
+// SummaryStats
+// ---------------------------------------------------------------------------
+
+export function SummaryStats({ data }: SummaryStatsProps) {
+  if (data.length === 0) {
+    return (
+      <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+        {CARDS.map((def) => (
+          <div
+            key={def.label}
+            className="flex flex-col rounded-2xl border border-gray-800 bg-gray-900 p-5"
+          >
+            <p className="text-xs font-medium uppercase tracking-wider text-gray-500">
+              {def.label}
+            </p>
+            <p className="mt-3 text-2xl font-semibold text-gray-700">—</p>
+          </div>
+        ))}
+      </div>
+    );
+  }
+
+  const lastRow = data[data.length - 1];
+
+  return (
+    <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+      {CARDS.map((def) => (
+        <StatCard key={def.label} def={def} row={lastRow} />
+      ))}
+    </div>
+  );
+}

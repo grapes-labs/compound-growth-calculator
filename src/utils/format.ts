@@ -19,3 +19,10 @@ export const formatPercent = (value: number): string =>
     minimumFractionDigits: 1,
     maximumFractionDigits: 2,
   }).format(value / 100);
+
+/** Formats a return multiple, e.g. 2.34 → "2.34×" */
+export const formatMultiple = (value: number): string =>
+  `${new Intl.NumberFormat('en-IE', {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  }).format(value)}×`;
