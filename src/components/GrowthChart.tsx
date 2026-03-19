@@ -52,13 +52,13 @@ function CustomTooltip({ active, payload, currency }: TooltipContentProps) {
           label="Contributed"
           value={formatCurrency(row.totalContributed, currency)}
           swatch="#2dd4bf"
-          className="text-teal-300"
+          className="text-teal-700 dark:text-teal-300"
         />
         <TooltipRow
           label="Interest Earned"
           value={formatCurrency(row.totalInterest, currency)}
           swatch="#34d399"
-          className="text-emerald-400"
+          className="text-emerald-700 dark:text-emerald-400"
         />
       </div>
     </div>

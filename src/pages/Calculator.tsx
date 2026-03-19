@@ -139,7 +139,7 @@ export function Calculator() {
 
           {/* Scenario comparison */}
           {scenarios.length >= 1 && (
-            <section className="space-y-6">
+            <section className="space-y-6" aria-label="Scenario Comparison">
               <div className="flex items-center gap-3">
                 <div className="h-px flex-1 bg-gray-200 dark:bg-gray-800" />
                 <span className="text-xs font-medium uppercase tracking-widest text-gray-400 dark:text-gray-600">
@@ -155,7 +155,7 @@ export function Calculator() {
 
           {/* Exchange rate disclaimer */}
           {currency !== 'EUR' && (
-            <p className="text-center text-xs text-gray-400 dark:text-gray-600">
+            <p className="text-center text-xs text-gray-500 dark:text-gray-400">
               Exchange rates are approximate and for illustrative purposes only.
             </p>
           )}

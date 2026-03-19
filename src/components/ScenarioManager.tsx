@@ -105,6 +105,7 @@ export function ScenarioManager({ scenarios, onSave, onDelete, onExport, onImpor
         <button
           onClick={onExport}
           disabled={scenarios.length === 0}
+          aria-label="Export scenarios to JSON file"
           title="Save scenarios to a JSON file"
           className="
             flex flex-1 items-center justify-center gap-1.5 rounded-lg border border-gray-300
@@ -124,6 +125,7 @@ export function ScenarioManager({ scenarios, onSave, onDelete, onExport, onImpor
         </button>
         <button
           onClick={onImport}
+          aria-label="Import scenarios from JSON file"
           title="Load scenarios from a JSON file"
           className="
             flex flex-1 items-center justify-center gap-1.5 rounded-lg border border-gray-300

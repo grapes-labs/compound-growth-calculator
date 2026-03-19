@@ -101,7 +101,7 @@ function SliderField({ config, value, currency, onChange }: SliderFieldProps) {
         <label htmlFor={numberId} className="text-sm font-medium text-gray-700 dark:text-gray-300">
           {label}
         </label>
-        <span className="text-sm font-semibold text-teal-400 tabular-nums">
+        <span className="text-sm font-semibold tabular-nums text-teal-700 dark:text-teal-400">
           {format(value, currency)}
         </span>
       </div>

@@ -126,7 +126,7 @@ export function ScenarioComparisonTable({ scenarios }: ScenarioComparisonTablePr
       <h2 className="mb-5 text-base font-semibold text-gray-900 dark:text-gray-100">Side-by-Side Comparison</h2>
 
       <div className="overflow-x-auto">
-        <table className="w-full min-w-[480px] border-collapse text-sm">
+        <table className="w-full min-w-[480px] border-collapse text-sm" aria-label="Side-by-side scenario comparison">
           <thead>
             <tr>
               <th scope="col" className="w-44 pb-3 text-left text-xs font-medium uppercase tracking-wider text-gray-500 dark:text-gray-400" />
@@ -194,10 +194,10 @@ function TableRow({ row, computed, currency }: TableRowProps) {
         const isBest = row.highlightMax && value === maxValue && computed.length > 1;
         return (
           <td key={c.scenario.id} className="py-2.5 pl-4 text-right tabular-nums">
-            <span className={isBest ? 'font-semibold text-emerald-400' : 'font-normal text-gray-700 dark:text-gray-300'}>
+            <span className={isBest ? 'font-semibold text-emerald-700 dark:text-emerald-400' : 'font-normal text-gray-700 dark:text-gray-300'}>
               {row.format(value, currency)}
             </span>
-            {isBest && <span className="ml-1.5 text-xs text-emerald-600">↑</span>}
+            {isBest && <span className="ml-1.5 text-xs text-emerald-700 dark:text-emerald-400" aria-label="best">↑</span>}
           </td>
         );
       })}

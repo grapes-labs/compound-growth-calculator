@@ -44,19 +44,19 @@ const IMPACT_SCENARIOS = [
     delay: 2,
     borderClass: 'border-amber-400/40 dark:border-amber-900/40',
     bgClass:     'bg-amber-50 dark:bg-amber-950/20',
-    textClass:   'text-amber-500 dark:text-amber-400',
+    textClass:   'text-amber-700 dark:text-amber-400',
   },
   {
     delay: 5,
     borderClass: 'border-orange-400/40 dark:border-orange-900/40',
     bgClass:     'bg-orange-50 dark:bg-orange-950/20',
-    textClass:   'text-orange-500 dark:text-orange-400',
+    textClass:   'text-orange-700 dark:text-orange-400',
   },
   {
     delay: 10,
     borderClass: 'border-rose-400/40 dark:border-rose-900/40',
     bgClass:     'bg-rose-50 dark:bg-rose-950/20',
-    textClass:   'text-rose-500 dark:text-rose-400',
+    textClass:   'text-rose-700 dark:text-rose-400',
   },
 ] as const;
 
@@ -112,13 +112,13 @@ function DelayTooltip({ active, payload, currency }: TooltipContentProps) {
             <div className="my-1 border-t border-gray-200 dark:border-gray-800" />
             <div className="flex items-center justify-between gap-8">
               <span className="text-xs text-gray-500 dark:text-gray-400">Lost to delay</span>
-              <span className="tabular-nums text-sm font-semibold text-rose-400">
+              <span className="tabular-nums text-sm font-semibold text-rose-700 dark:text-rose-400">
                 −{formatCurrency(point.costOfDelay, currency)}
               </span>
             </div>
             <div className="flex items-center justify-between gap-8">
               <span className="text-xs text-gray-500 dark:text-gray-400">% of potential</span>
-              <span className="tabular-nums text-sm font-medium text-rose-400">
+              <span className="tabular-nums text-sm font-medium text-rose-700 dark:text-rose-400">
                 −{formatPercent(point.percentageLost)}
               </span>
             </div>
@@ -202,7 +202,7 @@ export function DelayPenalty() {
     <div className="min-h-screen bg-gray-50 text-gray-900 dark:bg-gray-950 dark:text-gray-100">
       <NavBar />
 
-      <div className="px-4 py-10 sm:px-6 lg:px-8">
+      <main className="px-4 py-10 sm:px-6 lg:px-8">
         <div className="mx-auto max-w-screen-xl space-y-8">
 
           {/* Page header */}
@@ -220,18 +220,18 @@ export function DelayPenalty() {
 
           {/* Headline card */}
           <div className="rounded-2xl border border-rose-400/40 bg-rose-50 px-6 py-5 dark:border-rose-900/40 dark:bg-rose-950/20">
-            <p className="text-xs font-semibold uppercase tracking-wider text-rose-500 dark:text-rose-400">
+            <p className="text-xs font-semibold uppercase tracking-wider text-rose-700 dark:text-rose-400">
               The cost of waiting
             </p>
             <p className="mt-2 text-3xl font-bold leading-tight text-gray-900 dark:text-gray-100">
               Waiting 5 years costs you{' '}
-              <span className="tabular-nums text-rose-400">
+              <span className="tabular-nums text-rose-700 dark:text-rose-400">
                 {formatCurrency(animated5yrCost, currency)}
               </span>
             </p>
             <p className="mt-1.5 text-sm text-gray-500 dark:text-gray-400">
               That&apos;s{' '}
-              <span className="font-medium text-rose-400">
+              <span className="font-medium text-rose-700 dark:text-rose-400">
                 {formatPercent(penalty5yr.percentageLost)}
               </span>{' '}
               of your potential final balance — permanently out of reach.
@@ -329,13 +329,13 @@ export function DelayPenalty() {
 
           {/* Exchange rate disclaimer */}
           {currency !== 'EUR' && (
-            <p className="text-center text-xs text-gray-400 dark:text-gray-600">
+            <p className="text-center text-xs text-gray-500 dark:text-gray-400">
               Exchange rates are approximate and for illustrative purposes only.
             </p>
           )}
 
         </div>
-      </div>
+      </main>
     </div>
   );
 }
