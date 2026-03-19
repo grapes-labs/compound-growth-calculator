@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { NavBar } from '../components/NavBar';
 import { InvestmentForm, type InvestmentInputs } from '../components/InvestmentForm';
 import { GrowthChart } from '../components/GrowthChart';
 import { SummaryStats } from '../components/SummaryStats';
@@ -58,8 +59,11 @@ export function Calculator() {
   }
 
   return (
-    <div className="min-h-screen bg-gray-950 px-4 py-10 text-gray-100 sm:px-6 lg:px-8">
+    <div className="min-h-screen bg-gray-950 text-gray-100">
+      <NavBar />
+
       {/* Page header */}
+      <div className="px-4 py-10 sm:px-6 lg:px-8">
       <header className="mx-auto mb-8 max-w-screen-xl">
         <h1 className="text-2xl font-bold tracking-tight text-gray-100">
           Compound Growth{' '}
@@ -110,6 +114,7 @@ export function Calculator() {
           </section>
         )}
       </main>
+      </div>
     </div>
   );
 }
