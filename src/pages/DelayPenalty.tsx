@@ -10,7 +10,6 @@ import {
   ReferenceLine,
   LabelList,
   ResponsiveContainer,
-  type TooltipProps,
 } from 'recharts';
 import { NavBar } from '../components/NavBar';
 import { InvestmentForm, type InvestmentInputs } from '../components/InvestmentForm';
@@ -82,7 +81,12 @@ interface PenaltyResult {
 // Custom bar tooltip
 // ---------------------------------------------------------------------------
 
-function DelayTooltip({ active, payload }: TooltipProps<number, string>) {
+interface TooltipContentProps {
+  active?: boolean;
+  payload?: Array<{ payload?: unknown }>;
+}
+
+function DelayTooltip({ active, payload }: TooltipContentProps) {
   if (!active || !payload?.length) return null;
   const point = payload[0].payload as ChartPoint;
 
@@ -291,7 +295,7 @@ export function DelayPenalty() {
                       <LabelList
                         dataKey="balance"
                         position="top"
-                        formatter={(v: number) => formatCurrencyCompact(v)}
+                        formatter={(v: unknown) => formatCurrencyCompact(v as number)}
                         style={{ fill: '#9ca3af', fontSize: 11, fontWeight: 500 }}
                       />
                     </Bar>

@@ -6,7 +6,6 @@ import {
   CartesianGrid,
   Tooltip,
   ResponsiveContainer,
-  type TooltipProps,
 } from 'recharts';
 import { type YearlyBreakdown } from '../utils/compoundInterest';
 import { formatCurrency, formatCurrencyCompact } from '../utils/format';
@@ -23,7 +22,12 @@ export interface GrowthChartProps {
 // Custom tooltip
 // ---------------------------------------------------------------------------
 
-function CustomTooltip({ active, payload }: TooltipProps<number, string>) {
+interface TooltipContentProps {
+  active?: boolean;
+  payload?: Array<{ payload?: unknown }>;
+}
+
+function CustomTooltip({ active, payload }: TooltipContentProps) {
   if (!active || !payload?.length) return null;
 
   // The full YearlyBreakdown row lives on payload[0].payload

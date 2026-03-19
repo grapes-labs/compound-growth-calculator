@@ -76,7 +76,7 @@ interface SliderFieldProps {
 }
 
 function SliderField({ config, value, onChange }: SliderFieldProps) {
-  const { key, label, min, max, step, format } = config;
+  const { label, min, max, step, format } = config;
   const sliderId = useId();
   const numberId = useId();
 

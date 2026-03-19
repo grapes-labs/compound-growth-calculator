@@ -7,7 +7,6 @@ import {
   CartesianGrid,
   Tooltip,
   ResponsiveContainer,
-  type TooltipProps,
 } from 'recharts';
 import { type Scenario } from '../types/scenario';
 import { calculateYearlyBreakdown } from '../utils/compoundInterest';
@@ -56,7 +55,10 @@ function buildChartData(scenarios: Scenario[]): ChartPoint[] {
 // Custom tooltip
 // ---------------------------------------------------------------------------
 
-interface ComparisonTooltipProps extends TooltipProps<number, string> {
+interface ComparisonTooltipProps {
+  active?: boolean;
+  payload?: Array<{ dataKey?: string | number; value?: number }>;
+  label?: string | number;
   scenarios: Scenario[];
 }
 
