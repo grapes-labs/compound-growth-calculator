@@ -21,6 +21,13 @@
     <meta name="twitter:image"       content="https://compound-growth-five.vercel.app/og-image.png" />
   </head>
   <body>
+    <script>
+      (function () {
+        var s = localStorage.getItem('color-scheme');
+        var dark = s ? s === 'dark' : window.matchMedia('(prefers-color-scheme: dark)').matches;
+        if (dark) document.documentElement.classList.add('dark');
+      })();
+    </script>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

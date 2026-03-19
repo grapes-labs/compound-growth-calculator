@@ -90,19 +90,19 @@ export function Calculator() {
   }
 
   return (
-    <div className="min-h-screen bg-gray-950 text-gray-100">
+    <div className="min-h-screen bg-gray-50 text-gray-900 dark:bg-gray-950 dark:text-gray-100">
       <NavBar />
 
       {/* Page header */}
       <div className="px-4 py-10 sm:px-6 lg:px-8">
       <header className="mx-auto mb-8 max-w-screen-xl">
-        <h1 className="text-2xl font-bold tracking-tight text-gray-100">
+        <h1 className="text-2xl font-bold tracking-tight text-gray-900 dark:text-gray-100">
           Compound Growth{' '}
           <span className="bg-gradient-to-r from-teal-400 to-emerald-400 bg-clip-text text-transparent">
             Calculator
           </span>
         </h1>
-        <p className="mt-1 text-sm text-gray-400">
+        <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
           See how your investments grow over time with the power of compounding.
         </p>
       </header>
@@ -136,11 +136,11 @@ export function Calculator() {
         {scenarios.length >= 1 && (
           <section className="space-y-6">
             <div className="flex items-center gap-3">
-              <div className="h-px flex-1 bg-gray-800" />
-              <span className="text-xs font-medium uppercase tracking-widest text-gray-600">
+              <div className="h-px flex-1 bg-gray-200 dark:bg-gray-800" />
+              <span className="text-xs font-medium uppercase tracking-widest text-gray-400 dark:text-gray-600">
                 Scenario Comparison
               </span>
-              <div className="h-px flex-1 bg-gray-800" />
+              <div className="h-px flex-1 bg-gray-200 dark:bg-gray-800" />
             </div>
 
             <ScenarioComparisonChart scenarios={scenarios} />

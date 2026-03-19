@@ -16,6 +16,7 @@ import { InvestmentForm, type InvestmentInputs } from '../components/InvestmentF
 import { delayPenalty } from '../utils/compoundInterest';
 import { formatCurrency, formatCurrencyCompact, formatPercent } from '../utils/format';
 import { useCountUp } from '../hooks/useCountUp';
+import { useChartColors } from '../contexts/ThemeContext';
 
 // ---------------------------------------------------------------------------
 // Constants
@@ -38,21 +39,21 @@ const DELAY_SCENARIOS = [
 const IMPACT_SCENARIOS = [
   {
     delay: 2,
-    borderClass: 'border-amber-900/40',
-    bgClass:     'bg-amber-950/20',
-    textClass:   'text-amber-400',
+    borderClass: 'border-amber-400/40 dark:border-amber-900/40',
+    bgClass:     'bg-amber-50 dark:bg-amber-950/20',
+    textClass:   'text-amber-500 dark:text-amber-400',
   },
   {
     delay: 5,
-    borderClass: 'border-orange-900/40',
-    bgClass:     'bg-orange-950/20',
-    textClass:   'text-orange-400',
+    borderClass: 'border-orange-400/40 dark:border-orange-900/40',
+    bgClass:     'bg-orange-50 dark:bg-orange-950/20',
+    textClass:   'text-orange-500 dark:text-orange-400',
   },
   {
     delay: 10,
-    borderClass: 'border-rose-900/40',
-    bgClass:     'bg-rose-950/20',
-    textClass:   'text-rose-400',
+    borderClass: 'border-rose-400/40 dark:border-rose-900/40',
+    bgClass:     'bg-rose-50 dark:bg-rose-950/20',
+    textClass:   'text-rose-500 dark:text-rose-400',
   },
 ] as const;
 
@@ -91,28 +92,28 @@ function DelayTooltip({ active, payload }: TooltipContentProps) {
   const point = payload[0].payload as ChartPoint;
 
   return (
-    <div className="rounded-xl border border-gray-700 bg-gray-900/95 px-4 py-3 shadow-xl backdrop-blur-sm">
-      <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-gray-400">
+    <div className="rounded-xl border border-gray-200 bg-white/95 px-4 py-3 shadow-xl backdrop-blur-sm dark:border-gray-700 dark:bg-gray-900/95">
+      <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400">
         {point.label}
       </p>
       <div className="flex flex-col gap-1.5">
         <div className="flex items-center justify-between gap-8">
-          <span className="text-xs text-gray-400">Final Balance</span>
-          <span className="tabular-nums text-sm font-semibold text-gray-100">
+          <span className="text-xs text-gray-500 dark:text-gray-400">Final Balance</span>
+          <span className="tabular-nums text-sm font-semibold text-gray-900 dark:text-gray-100">
             {formatCurrency(point.balance)}
           </span>
         </div>
         {point.delay > 0 && (
           <>
-            <div className="my-1 border-t border-gray-800" />
+            <div className="my-1 border-t border-gray-200 dark:border-gray-800" />
             <div className="flex items-center justify-between gap-8">
-              <span className="text-xs text-gray-400">Lost to delay</span>
+              <span className="text-xs text-gray-500 dark:text-gray-400">Lost to delay</span>
               <span className="tabular-nums text-sm font-semibold text-rose-400">
                 −{formatCurrency(point.costOfDelay)}
               </span>
             </div>
             <div className="flex items-center justify-between gap-8">
-              <span className="text-xs text-gray-400">% of potential</span>
+              <span className="text-xs text-gray-500 dark:text-gray-400">% of potential</span>
               <span className="tabular-nums text-sm font-medium text-rose-400">
                 −{formatPercent(point.percentageLost)}
               </span>
@@ -144,10 +145,10 @@ function ImpactCard({ result, borderClass, bgClass, textClass }: ImpactCardProps
       <p className={`text-xs font-semibold uppercase tracking-wider ${textClass}`}>
         Wait {result.delay} years
       </p>
-      <p className="mt-3 text-2xl font-bold tabular-nums text-gray-100">
+      <p className="mt-3 text-2xl font-bold tabular-nums text-gray-900 dark:text-gray-100">
         −{formatCurrency(animatedCost)}
       </p>
-      <p className="mt-0.5 text-xs text-gray-400">less than starting today</p>
+      <p className="mt-0.5 text-xs text-gray-500 dark:text-gray-400">less than starting today</p>
       <p className={`mt-3 text-sm font-semibold tabular-nums ${textClass}`}>
         {formatPercent(animatedPct)} of wealth lost
       </p>
@@ -161,6 +162,7 @@ function ImpactCard({ result, borderClass, bgClass, textClass }: ImpactCardProps
 
 export function DelayPenalty() {
   const [inputs, setInputs] = useState<InvestmentInputs>(DEFAULT_INPUTS);
+  const colors = useChartColors();
 
   const penalties = useMemo<PenaltyResult[]>(
     () =>
@@ -191,7 +193,7 @@ export function DelayPenalty() {
   const animated5yrCost   = useCountUp(penalty5yr.costOfDelay);
 
   return (
-    <div className="min-h-screen bg-gray-950 text-gray-100">
+    <div className="min-h-screen bg-gray-50 text-gray-900 dark:bg-gray-950 dark:text-gray-100">
       <NavBar />
 
       <div className="px-4 py-10 sm:px-6 lg:px-8">
@@ -199,31 +201,31 @@ export function DelayPenalty() {
 
           {/* Page header */}
           <header>
-            <h1 className="text-2xl font-bold tracking-tight text-gray-100">
+            <h1 className="text-2xl font-bold tracking-tight text-gray-900 dark:text-gray-100">
               The True{' '}
               <span className="bg-gradient-to-r from-orange-400 to-rose-400 bg-clip-text text-transparent">
                 Cost of Waiting
               </span>
             </h1>
-            <p className="mt-1 text-sm text-gray-400">
+            <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
               Every year you delay, compound interest works against you instead of for you.
             </p>
           </header>
 
           {/* Headline card */}
-          <div className="rounded-2xl border border-rose-900/40 bg-rose-950/20 px-6 py-5">
-            <p className="text-xs font-semibold uppercase tracking-wider text-rose-400">
+          <div className="rounded-2xl border border-rose-400/40 bg-rose-50 px-6 py-5 dark:border-rose-900/40 dark:bg-rose-950/20">
+            <p className="text-xs font-semibold uppercase tracking-wider text-rose-500 dark:text-rose-400">
               The cost of waiting
             </p>
-            <p className="mt-2 text-3xl font-bold leading-tight text-gray-100">
+            <p className="mt-2 text-3xl font-bold leading-tight text-gray-900 dark:text-gray-100">
               Waiting 5 years costs you{' '}
               <span className="tabular-nums text-rose-400">
                 {formatCurrency(animated5yrCost)}
               </span>
             </p>
-            <p className="mt-1.5 text-sm text-gray-400">
+            <p className="mt-1.5 text-sm text-gray-500 dark:text-gray-400">
               That&apos;s{' '}
-              <span className="font-medium text-rose-300">
+              <span className="font-medium text-rose-400">
                 {formatPercent(penalty5yr.percentageLost)}
               </span>{' '}
               of your potential final balance — permanently out of reach.
@@ -239,12 +241,12 @@ export function DelayPenalty() {
 
             {/* Right — bar chart */}
             <div className="w-full lg:w-2/3">
-              <div className="rounded-2xl border border-gray-800 bg-gray-900 p-6">
+              <div className="rounded-2xl border border-gray-200 bg-white p-6 dark:border-gray-800 dark:bg-gray-900">
                 <div className="mb-6">
-                  <h2 className="text-base font-semibold text-gray-100">
+                  <h2 className="text-base font-semibold text-gray-900 dark:text-gray-100">
                     Final Balance by Start Date
                   </h2>
-                  <p className="mt-0.5 text-sm text-gray-400">
+                  <p className="mt-0.5 text-sm text-gray-500 dark:text-gray-400">
                     Same contribution and rate — only the start date changes.
                     The dashed line shows your full potential.
                   </p>
@@ -256,19 +258,19 @@ export function DelayPenalty() {
                     margin={{ top: 28, right: 4, left: 8, bottom: 0 }}
                     barCategoryGap="28%"
                   >
-                    <CartesianGrid strokeDasharray="3 3" stroke="#374151" vertical={false} />
+                    <CartesianGrid strokeDasharray="3 3" stroke={colors.grid} vertical={false} />
 
                     <XAxis
                       dataKey="label"
-                      stroke="#4b5563"
-                      tick={{ fill: '#9ca3af', fontSize: 12 }}
+                      stroke={colors.axis}
+                      tick={{ fill: colors.tick, fontSize: 12 }}
                       tickLine={false}
-                      axisLine={{ stroke: '#374151' }}
+                      axisLine={{ stroke: colors.grid }}
                     />
 
                     <YAxis
-                      stroke="#4b5563"
-                      tick={{ fill: '#9ca3af', fontSize: 12 }}
+                      stroke={colors.axis}
+                      tick={{ fill: colors.tick, fontSize: 12 }}
                       tickLine={false}
                       axisLine={false}
                       tickFormatter={(v: number) => formatCurrencyCompact(v)}
@@ -277,7 +279,7 @@ export function DelayPenalty() {
 
                     <Tooltip
                       content={<DelayTooltip />}
-                      cursor={{ fill: '#ffffff08' }}
+                      cursor={{ fill: '#00000008' }}
                     />
 
                     {/* Dashed reference line at "start today" potential */}
@@ -296,7 +298,7 @@ export function DelayPenalty() {
                         dataKey="balance"
                         position="top"
                         formatter={(v: unknown) => formatCurrencyCompact(v as number)}
-                        style={{ fill: '#9ca3af', fontSize: 11, fontWeight: 500 }}
+                        style={{ fill: colors.tick, fontSize: 11, fontWeight: 500 }}
                       />
                     </Bar>
                   </BarChart>

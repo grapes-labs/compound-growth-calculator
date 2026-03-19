@@ -26,7 +26,7 @@ interface ScenarioItemProps {
 
 function ScenarioItem({ scenario, onDelete }: ScenarioItemProps) {
   return (
-    <div className="flex items-center gap-3 rounded-xl border border-gray-800 bg-gray-800/50 px-3 py-2.5">
+    <div className="flex items-center gap-3 rounded-xl border border-gray-200 bg-gray-50 px-3 py-2.5 dark:border-gray-800 dark:bg-gray-800/50">
       {/* Color swatch */}
       <span
         className="h-2.5 w-2.5 shrink-0 rounded-full"
@@ -35,8 +35,8 @@ function ScenarioItem({ scenario, onDelete }: ScenarioItemProps) {
 
       {/* Name + balance */}
       <div className="min-w-0 flex-1">
-        <p className="truncate text-sm font-medium text-gray-100">{scenario.name}</p>
-        <p className="tabular-nums text-xs text-gray-500">
+        <p className="truncate text-sm font-medium text-gray-900 dark:text-gray-100">{scenario.name}</p>
+        <p className="tabular-nums text-xs text-gray-400 dark:text-gray-500">
           {formatCurrency(scenario.finalBalance)}
         </p>
       </div>
@@ -45,7 +45,7 @@ function ScenarioItem({ scenario, onDelete }: ScenarioItemProps) {
       <button
         onClick={() => onDelete(scenario.id)}
         aria-label={`Remove ${scenario.name}`}
-        className="shrink-0 rounded-md p-1 text-gray-600 transition-colors hover:bg-gray-700 hover:text-red-400 focus:outline-none focus:ring-2 focus:ring-teal-500"
+        className="shrink-0 rounded-md p-1 text-gray-400 transition-colors hover:bg-gray-200 hover:text-red-500 focus:outline-none focus:ring-2 focus:ring-teal-500 dark:text-gray-600 dark:hover:bg-gray-700 dark:hover:text-red-400"
       >
         <svg className="h-3.5 w-3.5" viewBox="0 0 14 14" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
           <path d="M2 2l10 10M12 2L2 12" />
@@ -76,12 +76,12 @@ export function ScenarioManager({ scenarios, onSave, onDelete, onExport, onImpor
   }
 
   return (
-    <div className="rounded-2xl border border-gray-800 bg-gray-900 p-5">
+    <div className="rounded-2xl border border-gray-200 bg-white p-5 dark:border-gray-800 dark:bg-gray-900">
       {/* Header */}
       <div className="mb-4 flex items-center justify-between">
         <div>
-          <h2 className="text-base font-semibold text-gray-100">Scenarios</h2>
-          <p className="mt-0.5 text-xs text-gray-400">
+          <h2 className="text-base font-semibold text-gray-900 dark:text-gray-100">Scenarios</h2>
+          <p className="mt-0.5 text-xs text-gray-500 dark:text-gray-400">
             Compare up to {SCENARIO_COLORS.length} configurations
           </p>
         </div>
@@ -93,7 +93,7 @@ export function ScenarioManager({ scenarios, onSave, onDelete, onExport, onImpor
               className={
                 i < scenarios.length
                   ? 'h-2 w-2 rounded-full'
-                  : 'h-2 w-2 rounded-full border border-gray-700'
+                  : 'h-2 w-2 rounded-full border border-gray-300 dark:border-gray-700'
               }
               style={{
                 backgroundColor:
@@ -111,11 +111,13 @@ export function ScenarioManager({ scenarios, onSave, onDelete, onExport, onImpor
           disabled={scenarios.length === 0}
           title="Save scenarios to a JSON file"
           className="
-            flex flex-1 items-center justify-center gap-1.5 rounded-lg border border-gray-700
-            bg-gray-800 px-3 py-1.5 text-xs font-medium text-gray-300
-            transition-colors hover:border-teal-600 hover:text-teal-300
+            flex flex-1 items-center justify-center gap-1.5 rounded-lg border border-gray-300
+            bg-gray-50 px-3 py-1.5 text-xs font-medium text-gray-700
+            transition-colors hover:border-teal-600 hover:text-teal-600
             disabled:cursor-not-allowed disabled:opacity-40
             focus:outline-none focus:ring-2 focus:ring-teal-500
+            dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300
+            dark:hover:border-teal-600 dark:hover:text-teal-300
           "
         >
           <svg className="h-3.5 w-3.5" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
@@ -128,10 +130,12 @@ export function ScenarioManager({ scenarios, onSave, onDelete, onExport, onImpor
           onClick={onImport}
           title="Load scenarios from a JSON file"
           className="
-            flex flex-1 items-center justify-center gap-1.5 rounded-lg border border-gray-700
-            bg-gray-800 px-3 py-1.5 text-xs font-medium text-gray-300
-            transition-colors hover:border-teal-600 hover:text-teal-300
+            flex flex-1 items-center justify-center gap-1.5 rounded-lg border border-gray-300
+            bg-gray-50 px-3 py-1.5 text-xs font-medium text-gray-700
+            transition-colors hover:border-teal-600 hover:text-teal-600
             focus:outline-none focus:ring-2 focus:ring-teal-500
+            dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300
+            dark:hover:border-teal-600 dark:hover:text-teal-300
           "
         >
           <svg className="h-3.5 w-3.5" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
@@ -170,9 +174,10 @@ export function ScenarioManager({ scenarios, onSave, onDelete, onExport, onImpor
             aria-label="Scenario name"
             maxLength={32}
             className="
-              min-w-0 flex-1 rounded-lg border border-gray-700 bg-gray-800
-              px-3 py-2 text-sm text-gray-100 placeholder-gray-400
+              min-w-0 flex-1 rounded-lg border border-gray-300 bg-gray-50
+              px-3 py-2 text-sm text-gray-900 placeholder-gray-400
               focus:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-500/40
+              dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100 dark:placeholder-gray-500
             "
           />
           <button
@@ -189,7 +194,7 @@ export function ScenarioManager({ scenarios, onSave, onDelete, onExport, onImpor
           </button>
         </div>
       ) : (
-        <p className="rounded-lg border border-gray-800 bg-gray-800/50 px-3 py-2 text-center text-xs text-gray-400">
+        <p className="rounded-lg border border-gray-200 bg-gray-50 px-3 py-2 text-center text-xs text-gray-500 dark:border-gray-800 dark:bg-gray-800/50 dark:text-gray-400">
           Delete a scenario to save a new one
         </p>
       )}

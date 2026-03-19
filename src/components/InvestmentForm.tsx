@@ -95,7 +95,7 @@ function SliderField({ config, value, onChange }: SliderFieldProps) {
     <div className="flex flex-col gap-2">
       {/* Label row */}
       <div className="flex items-center justify-between">
-        <label htmlFor={numberId} className="text-sm font-medium text-gray-300">
+        <label htmlFor={numberId} className="text-sm font-medium text-gray-700 dark:text-gray-300">
           {label}
         </label>
         <span className="text-sm font-semibold text-teal-400 tabular-nums">
@@ -123,7 +123,8 @@ function SliderField({ config, value, onChange }: SliderFieldProps) {
             relative w-full appearance-none bg-transparent
             [&::-webkit-slider-runnable-track]:h-1
             [&::-webkit-slider-runnable-track]:rounded-full
-            [&::-webkit-slider-runnable-track]:bg-gray-700
+            [&::-webkit-slider-runnable-track]:bg-gray-300
+            dark:[&::-webkit-slider-runnable-track]:bg-gray-700
             [&::-webkit-slider-thumb]:appearance-none
             [&::-webkit-slider-thumb]:h-4
             [&::-webkit-slider-thumb]:w-4
@@ -138,7 +139,8 @@ function SliderField({ config, value, onChange }: SliderFieldProps) {
             [&::-webkit-slider-thumb]:active:cursor-grabbing
             [&::-moz-range-track]:h-1
             [&::-moz-range-track]:rounded-full
-            [&::-moz-range-track]:bg-gray-700
+            [&::-moz-range-track]:bg-gray-300
+            dark:[&::-moz-range-track]:bg-gray-700
             [&::-moz-range-thumb]:h-4
             [&::-moz-range-thumb]:w-4
             [&::-moz-range-thumb]:rounded-full
@@ -153,7 +155,7 @@ function SliderField({ config, value, onChange }: SliderFieldProps) {
 
       {/* Min / number input / max row */}
       <div className="flex items-center justify-between gap-2">
-        <span className="text-xs text-gray-400 tabular-nums">{format(min)}</span>
+        <span className="text-xs text-gray-500 dark:text-gray-400 tabular-nums">{format(min)}</span>
 
         <input
           id={numberId}
@@ -165,16 +167,17 @@ function SliderField({ config, value, onChange }: SliderFieldProps) {
           onChange={handleNumber}
           aria-label={`${label} exact value`}
           className="
-            w-24 rounded-lg border border-gray-700 bg-gray-800
-            px-2 py-1 text-center text-sm text-gray-100 tabular-nums
+            w-24 rounded-lg border border-gray-300 bg-gray-50
+            px-2 py-1 text-center text-sm text-gray-900 tabular-nums
             focus:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-500/40
+            dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100
             [appearance:textfield]
             [&::-webkit-inner-spin-button]:appearance-none
             [&::-webkit-outer-spin-button]:appearance-none
           "
         />
 
-        <span className="text-xs text-gray-400 tabular-nums">{format(max)}</span>
+        <span className="text-xs text-gray-500 dark:text-gray-400 tabular-nums">{format(max)}</span>
       </div>
     </div>
   );
@@ -190,8 +193,8 @@ export function InvestmentForm({ values, onChange }: InvestmentFormProps) {
   }
 
   return (
-    <div className="rounded-2xl border border-gray-800 bg-gray-900 p-6">
-      <h2 className="mb-6 text-base font-semibold text-gray-100">
+    <div className="rounded-2xl border border-gray-200 bg-white p-6 dark:border-gray-800 dark:bg-gray-900">
+      <h2 className="mb-6 text-base font-semibold text-gray-900 dark:text-gray-100">
         Investment Parameters
       </h2>
 

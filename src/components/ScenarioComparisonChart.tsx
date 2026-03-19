@@ -11,6 +11,7 @@ import {
 import { type Scenario } from '../types/scenario';
 import { calculateYearlyBreakdown } from '../utils/compoundInterest';
 import { formatCurrency, formatCurrencyCompact } from '../utils/format';
+import { useChartColors } from '../contexts/ThemeContext';
 
 // ---------------------------------------------------------------------------
 // Types
@@ -67,7 +68,6 @@ function ComparisonTooltip({ active, payload, label, scenarios }: ComparisonTool
 
   const year = label as number;
 
-  // Build a quick id→value map from the payload
   const valueMap: Record<string, number> = {};
   for (const entry of payload) {
     if (entry.dataKey && entry.value !== undefined) {
@@ -76,8 +76,8 @@ function ComparisonTooltip({ active, payload, label, scenarios }: ComparisonTool
   }
 
   return (
-    <div className="rounded-xl border border-gray-700 bg-gray-900/95 px-4 py-3 shadow-xl backdrop-blur-sm">
-      <p className="mb-2.5 text-xs font-semibold uppercase tracking-wide text-gray-400">
+    <div className="rounded-xl border border-gray-200 bg-white/95 px-4 py-3 shadow-xl backdrop-blur-sm dark:border-gray-700 dark:bg-gray-900/95">
+      <p className="mb-2.5 text-xs font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400">
         Year {year}
       </p>
       <div className="flex flex-col gap-1.5">
@@ -86,14 +86,14 @@ function ComparisonTooltip({ active, payload, label, scenarios }: ComparisonTool
           if (value === undefined) return null;
           return (
             <div key={s.id} className="flex items-center justify-between gap-8">
-              <span className="flex items-center gap-1.5 text-xs text-gray-400">
+              <span className="flex items-center gap-1.5 text-xs text-gray-500 dark:text-gray-400">
                 <span
                   className="inline-block h-2 w-2 rounded-full"
                   style={{ backgroundColor: s.color }}
                 />
                 {s.name}
               </span>
-              <span className="tabular-nums text-sm font-medium text-gray-100">
+              <span className="tabular-nums text-sm font-medium text-gray-900 dark:text-gray-100">
                 {formatCurrency(value)}
               </span>
             </div>
@@ -117,7 +117,7 @@ function ChartLegend({ scenarios }: { scenarios: Scenario[] }) {
             className="inline-block h-0.5 w-4 rounded-full"
             style={{ backgroundColor: s.color }}
           />
-          <span className="text-xs text-gray-400">{s.name}</span>
+          <span className="text-xs text-gray-500 dark:text-gray-400">{s.name}</span>
         </div>
       ))}
     </div>
@@ -130,34 +130,35 @@ function ChartLegend({ scenarios }: { scenarios: Scenario[] }) {
 
 export function ScenarioComparisonChart({ scenarios }: ScenarioComparisonChartProps) {
   const chartData = useMemo(() => buildChartData(scenarios), [scenarios]);
+  const colors = useChartColors();
 
   return (
-    <div className="rounded-2xl border border-gray-800 bg-gray-900 p-6">
+    <div className="rounded-2xl border border-gray-200 bg-white p-6 dark:border-gray-800 dark:bg-gray-900">
       <div className="mb-6 flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h2 className="text-base font-semibold text-gray-100">Balance Over Time</h2>
-          <p className="mt-0.5 text-sm text-gray-400">Portfolio balance for each scenario</p>
+          <h2 className="text-base font-semibold text-gray-900 dark:text-gray-100">Balance Over Time</h2>
+          <p className="mt-0.5 text-sm text-gray-500 dark:text-gray-400">Portfolio balance for each scenario</p>
         </div>
         <ChartLegend scenarios={scenarios} />
       </div>
 
       <ResponsiveContainer width="100%" height={400} aria-label="Line chart comparing portfolio balance over time for each saved scenario">
         <LineChart data={chartData} margin={{ top: 4, right: 4, left: 8, bottom: 0 }}>
-          <CartesianGrid strokeDasharray="3 3" stroke="#374151" vertical={false} />
+          <CartesianGrid strokeDasharray="3 3" stroke={colors.grid} vertical={false} />
 
           <XAxis
             dataKey="year"
-            stroke="#4b5563"
-            tick={{ fill: '#9ca3af', fontSize: 12 }}
+            stroke={colors.axis}
+            tick={{ fill: colors.tick, fontSize: 12 }}
             tickLine={false}
-            axisLine={{ stroke: '#374151' }}
+            axisLine={{ stroke: colors.grid }}
             tickFormatter={(v: number) => `Yr ${v}`}
             interval="preserveStartEnd"
           />
 
           <YAxis
-            stroke="#4b5563"
-            tick={{ fill: '#9ca3af', fontSize: 12 }}
+            stroke={colors.axis}
+            tick={{ fill: colors.tick, fontSize: 12 }}
             tickLine={false}
             axisLine={false}
             tickFormatter={(v: number) => formatCurrencyCompact(v)}
@@ -166,7 +167,7 @@ export function ScenarioComparisonChart({ scenarios }: ScenarioComparisonChartPr
 
           <Tooltip
             content={<ComparisonTooltip scenarios={scenarios} />}
-            cursor={{ stroke: '#4b5563', strokeWidth: 1, strokeDasharray: '4 4' }}
+            cursor={{ stroke: colors.axis, strokeWidth: 1, strokeDasharray: '4 4' }}
           />
 
           {scenarios.map((s) => (

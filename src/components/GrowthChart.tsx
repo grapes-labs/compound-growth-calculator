@@ -9,6 +9,7 @@ import {
 } from 'recharts';
 import { type YearlyBreakdown } from '../utils/compoundInterest';
 import { formatCurrency, formatCurrencyCompact } from '../utils/format';
+import { useChartColors } from '../contexts/ThemeContext';
 
 // ---------------------------------------------------------------------------
 // Types
@@ -30,22 +31,21 @@ interface TooltipContentProps {
 function CustomTooltip({ active, payload }: TooltipContentProps) {
   if (!active || !payload?.length) return null;
 
-  // The full YearlyBreakdown row lives on payload[0].payload
   const row = payload[0].payload as YearlyBreakdown;
 
   return (
-    <div className="rounded-xl border border-gray-700 bg-gray-900/95 px-4 py-3 shadow-xl backdrop-blur-sm">
-      <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-gray-400">
+    <div className="rounded-xl border border-gray-200 bg-white/95 px-4 py-3 shadow-xl backdrop-blur-sm dark:border-gray-700 dark:bg-gray-900/95">
+      <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400">
         Year {row.year}
       </p>
       <div className="flex flex-col gap-1.5">
         <TooltipRow
           label="Total Balance"
           value={row.balance}
-          className="text-gray-100"
+          className="text-gray-900 dark:text-gray-100"
           bold
         />
-        <div className="my-1 border-t border-gray-700" />
+        <div className="my-1 border-t border-gray-200 dark:border-gray-700" />
         <TooltipRow
           label="Contributed"
           value={row.totalContributed}
@@ -74,7 +74,7 @@ interface TooltipRowProps {
 function TooltipRow({ label, value, className = '', swatch, bold }: TooltipRowProps) {
   return (
     <div className="flex items-center justify-between gap-6">
-      <span className="flex items-center gap-1.5 text-xs text-gray-400">
+      <span className="flex items-center gap-1.5 text-xs text-gray-500 dark:text-gray-400">
         {swatch && (
           <span
             className="inline-block h-2 w-2 rounded-full"
@@ -114,7 +114,7 @@ function LegendItem({ color, label }: LegendItemProps) {
   return (
     <div className="flex items-center gap-1.5">
       <span className="inline-block h-2.5 w-2.5 rounded-sm" style={{ backgroundColor: color }} />
-      <span className="text-xs text-gray-400">{label}</span>
+      <span className="text-xs text-gray-500 dark:text-gray-400">{label}</span>
     </div>
   );
 }
@@ -124,21 +124,23 @@ function LegendItem({ color, label }: LegendItemProps) {
 // ---------------------------------------------------------------------------
 
 export function GrowthChart({ data }: GrowthChartProps) {
+  const colors = useChartColors();
+
   if (data.length === 0) {
     return (
-      <div className="flex h-[400px] items-center justify-center rounded-2xl border border-gray-800 bg-gray-900">
-        <p className="text-sm text-gray-600">No data to display.</p>
+      <div className="flex h-[400px] items-center justify-center rounded-2xl border border-gray-200 bg-white dark:border-gray-800 dark:bg-gray-900">
+        <p className="text-sm text-gray-400 dark:text-gray-600">No data to display.</p>
       </div>
     );
   }
 
   return (
-    <div className="rounded-2xl border border-gray-800 bg-gray-900 p-6">
+    <div className="rounded-2xl border border-gray-200 bg-white p-6 dark:border-gray-800 dark:bg-gray-900">
       {/* Header */}
       <div className="mb-6 flex items-start justify-between">
         <div>
-          <h2 className="text-base font-semibold text-gray-100">Portfolio Growth</h2>
-          <p className="mt-0.5 text-sm text-gray-400">
+          <h2 className="text-base font-semibold text-gray-900 dark:text-gray-100">Portfolio Growth</h2>
+          <p className="mt-0.5 text-sm text-gray-500 dark:text-gray-400">
             Contributions vs. interest earned over time
           </p>
         </div>
@@ -160,21 +162,21 @@ export function GrowthChart({ data }: GrowthChartProps) {
             </linearGradient>
           </defs>
 
-          <CartesianGrid strokeDasharray="3 3" stroke="#374151" vertical={false} />
+          <CartesianGrid strokeDasharray="3 3" stroke={colors.grid} vertical={false} />
 
           <XAxis
             dataKey="year"
-            stroke="#4b5563"
-            tick={{ fill: '#9ca3af', fontSize: 12 }}
+            stroke={colors.axis}
+            tick={{ fill: colors.tick, fontSize: 12 }}
             tickLine={false}
-            axisLine={{ stroke: '#374151' }}
+            axisLine={{ stroke: colors.grid }}
             tickFormatter={(v: number) => `Yr ${v}`}
             interval="preserveStartEnd"
           />
 
           <YAxis
-            stroke="#4b5563"
-            tick={{ fill: '#9ca3af', fontSize: 12 }}
+            stroke={colors.axis}
+            tick={{ fill: colors.tick, fontSize: 12 }}
             tickLine={false}
             axisLine={false}
             tickFormatter={(v: number) => formatCurrencyCompact(v)}
@@ -183,7 +185,7 @@ export function GrowthChart({ data }: GrowthChartProps) {
 
           <Tooltip
             content={<CustomTooltip />}
-            cursor={{ stroke: '#4b5563', strokeWidth: 1, strokeDasharray: '4 4' }}
+            cursor={{ stroke: colors.axis, strokeWidth: 1, strokeDasharray: '4 4' }}
           />
 
           {/* Base area: total contributed */}

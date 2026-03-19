@@ -122,15 +122,15 @@ export function ScenarioComparisonTable({ scenarios }: ScenarioComparisonTablePr
   const resultRows = ROWS.filter((r) => r.section === 'results');
 
   return (
-    <div className="rounded-2xl border border-gray-800 bg-gray-900 p-6">
-      <h2 className="mb-5 text-base font-semibold text-gray-100">Side-by-Side Comparison</h2>
+    <div className="rounded-2xl border border-gray-200 bg-white p-6 dark:border-gray-800 dark:bg-gray-900">
+      <h2 className="mb-5 text-base font-semibold text-gray-900 dark:text-gray-100">Side-by-Side Comparison</h2>
 
       <div className="overflow-x-auto">
         <table className="w-full min-w-[480px] border-collapse text-sm">
           {/* Column headers */}
           <thead>
             <tr>
-              <th scope="col" className="w-44 pb-3 text-left text-xs font-medium uppercase tracking-wider text-gray-400" />
+              <th scope="col" className="w-44 pb-3 text-left text-xs font-medium uppercase tracking-wider text-gray-500 dark:text-gray-400" />
               {computed.map(({ scenario }) => (
                 <th
                   key={scenario.id}
@@ -142,7 +142,7 @@ export function ScenarioComparisonTable({ scenarios }: ScenarioComparisonTablePr
                       className="inline-block h-2 w-2 rounded-full"
                       style={{ backgroundColor: scenario.color }}
                     />
-                    <span className="text-gray-300">{scenario.name}</span>
+                    <span className="text-gray-700 dark:text-gray-300">{scenario.name}</span>
                   </span>
                 </th>
               ))}
@@ -177,7 +177,7 @@ function SectionDivider({ label, colSpan }: { label: string; colSpan: number }) 
     <tr>
       <td
         colSpan={colSpan}
-        className="border-t border-gray-800 pb-2 pt-4 text-xs font-semibold uppercase tracking-wider text-gray-400"
+        className="border-t border-gray-200 pb-2 pt-4 text-xs font-semibold uppercase tracking-wider text-gray-500 dark:border-gray-800 dark:text-gray-400"
       >
         {label}
       </td>
@@ -195,9 +195,9 @@ function TableRow({ row, computed }: TableRowProps) {
   const maxValue = row.highlightMax ? Math.max(...values) : -Infinity;
 
   return (
-    <tr className="border-t border-gray-800/60 transition-colors hover:bg-gray-800/30">
+    <tr className="border-t border-gray-200/60 transition-colors hover:bg-gray-50 dark:border-gray-800/60 dark:hover:bg-gray-800/30">
       {/* Metric label */}
-      <td className="py-2.5 pr-4 text-xs font-medium text-gray-400">{row.label}</td>
+      <td className="py-2.5 pr-4 text-xs font-medium text-gray-500 dark:text-gray-400">{row.label}</td>
 
       {/* Values */}
       {computed.map((c, i) => {
@@ -209,7 +209,7 @@ function TableRow({ row, computed }: TableRowProps) {
               className={
                 isBest
                   ? 'font-semibold text-emerald-400'
-                  : 'font-normal text-gray-300'
+                  : 'font-normal text-gray-700 dark:text-gray-300'
               }
             >
               {row.format(value)}

@@ -35,7 +35,7 @@ const CARDS: StatCardDef[] = [
   {
     label: 'Total Contributed',
     description: 'Principal + all monthly contributions',
-    accentClass: 'text-gray-100',
+    accentClass: 'text-gray-900 dark:text-gray-100',
     accentBarClass: 'bg-gray-600',
     getValue: (row) => row.totalContributed,
     format: formatCurrency,
@@ -73,12 +73,12 @@ function StatCard({ def, row }: StatCardProps) {
   const animated = useCountUp(target);
 
   return (
-    <div className="relative flex flex-col overflow-hidden rounded-2xl border border-gray-800 bg-gray-900 p-5">
+    <div className="relative flex flex-col overflow-hidden rounded-2xl border border-gray-200 bg-white p-5 dark:border-gray-800 dark:bg-gray-900">
       {/* Accent bar */}
       <div className={`absolute left-0 right-0 top-0 h-0.5 ${def.accentBarClass}`} />
 
       {/* Label */}
-      <p className="text-xs font-medium uppercase tracking-wider text-gray-400">
+      <p className="text-xs font-medium uppercase tracking-wider text-gray-500 dark:text-gray-400">
         {def.label}
       </p>
 
@@ -90,7 +90,7 @@ function StatCard({ def, row }: StatCardProps) {
       </p>
 
       {/* Description */}
-      <p className="mt-2 text-xs text-gray-400">{def.description}</p>
+      <p className="mt-2 text-xs text-gray-500 dark:text-gray-400">{def.description}</p>
     </div>
   );
 }
@@ -106,12 +106,12 @@ export function SummaryStats({ data }: SummaryStatsProps) {
         {CARDS.map((def) => (
           <div
             key={def.label}
-            className="flex flex-col rounded-2xl border border-gray-800 bg-gray-900 p-5"
+            className="flex flex-col rounded-2xl border border-gray-200 bg-white p-5 dark:border-gray-800 dark:bg-gray-900"
           >
-            <p className="text-xs font-medium uppercase tracking-wider text-gray-400">
+            <p className="text-xs font-medium uppercase tracking-wider text-gray-500 dark:text-gray-400">
               {def.label}
             </p>
-            <p className="mt-3 text-2xl font-semibold text-gray-500">—</p>
+            <p className="mt-3 text-2xl font-semibold text-gray-400 dark:text-gray-500">—</p>
           </div>
         ))}
       </div>
