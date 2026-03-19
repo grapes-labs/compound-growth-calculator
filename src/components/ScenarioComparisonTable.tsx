@@ -1,0 +1,224 @@
+import { useMemo } from 'react';
+import { type Scenario } from '../types/scenario';
+import { calculateYearlyBreakdown } from '../utils/compoundInterest';
+import { formatCurrency, formatMultiple, formatPercent } from '../utils/format';
+
+// ---------------------------------------------------------------------------
+// Types
+// ---------------------------------------------------------------------------
+
+export interface ScenarioComparisonTableProps {
+  scenarios: Scenario[];
+}
+
+interface ComputedScenario {
+  scenario: Scenario;
+  finalBalance: number;
+  totalContributed: number;
+  totalInterest: number;
+  returnMultiple: number;
+}
+
+interface RowDef {
+  label: string;
+  section: 'params' | 'results';
+  getValue: (c: ComputedScenario) => number;
+  format: (v: number) => string;
+  /** When true, the highest value across scenarios is highlighted. */
+  highlightMax?: boolean;
+}
+
+// ---------------------------------------------------------------------------
+// Row definitions
+// ---------------------------------------------------------------------------
+
+const ROWS: RowDef[] = [
+  // — Parameters —
+  {
+    label: 'Initial Investment',
+    section: 'params',
+    getValue: (c) => c.scenario.inputs.initialInvestment,
+    format: formatCurrency,
+  },
+  {
+    label: 'Monthly Contribution',
+    section: 'params',
+    getValue: (c) => c.scenario.inputs.monthlyContribution,
+    format: formatCurrency,
+  },
+  {
+    label: 'Annual Return Rate',
+    section: 'params',
+    getValue: (c) => c.scenario.inputs.annualReturnRate,
+    format: (v) => formatPercent(v),
+  },
+  {
+    label: 'Time Horizon',
+    section: 'params',
+    getValue: (c) => c.scenario.inputs.horizonYears,
+    format: (v) => `${v} yr${v === 1 ? '' : 's'}`,
+  },
+  // — Results —
+  {
+    label: 'Final Balance',
+    section: 'results',
+    getValue: (c) => c.finalBalance,
+    format: formatCurrency,
+    highlightMax: true,
+  },
+  {
+    label: 'Total Contributed',
+    section: 'results',
+    getValue: (c) => c.totalContributed,
+    format: formatCurrency,
+  },
+  {
+    label: 'Interest Earned',
+    section: 'results',
+    getValue: (c) => c.totalInterest,
+    format: formatCurrency,
+    highlightMax: true,
+  },
+  {
+    label: 'Return Multiple',
+    section: 'results',
+    getValue: (c) => c.returnMultiple,
+    format: formatMultiple,
+    highlightMax: true,
+  },
+];
+
+// ---------------------------------------------------------------------------
+// Helpers
+// ---------------------------------------------------------------------------
+
+function computeScenario(scenario: Scenario): ComputedScenario {
+  const rows = calculateYearlyBreakdown(
+    scenario.inputs.initialInvestment,
+    scenario.inputs.monthlyContribution,
+    scenario.inputs.annualReturnRate / 100,
+    scenario.inputs.horizonYears,
+  );
+  const last = rows[rows.length - 1];
+  const totalContributed = last?.totalContributed ?? scenario.inputs.initialInvestment;
+  const totalInterest = last?.totalInterest ?? 0;
+  return {
+    scenario,
+    finalBalance: last?.balance ?? scenario.inputs.initialInvestment,
+    totalContributed,
+    totalInterest,
+    returnMultiple: totalContributed > 0 ? totalInterest / totalContributed : 0,
+  };
+}
+
+// ---------------------------------------------------------------------------
+// ScenarioComparisonTable
+// ---------------------------------------------------------------------------
+
+export function ScenarioComparisonTable({ scenarios }: ScenarioComparisonTableProps) {
+  const computed = useMemo(() => scenarios.map(computeScenario), [scenarios]);
+
+  const paramRows = ROWS.filter((r) => r.section === 'params');
+  const resultRows = ROWS.filter((r) => r.section === 'results');
+
+  return (
+    <div className="rounded-2xl border border-gray-800 bg-gray-900 p-6">
+      <h2 className="mb-5 text-base font-semibold text-gray-100">Side-by-Side Comparison</h2>
+
+      <div className="overflow-x-auto">
+        <table className="w-full min-w-[480px] border-collapse text-sm">
+          {/* Column headers */}
+          <thead>
+            <tr>
+              <th className="w-44 pb-3 text-left text-xs font-medium uppercase tracking-wider text-gray-500" />
+              {computed.map(({ scenario }) => (
+                <th
+                  key={scenario.id}
+                  className="pb-3 text-right text-xs font-medium"
+                >
+                  <span className="flex items-center justify-end gap-1.5">
+                    <span
+                      className="inline-block h-2 w-2 rounded-full"
+                      style={{ backgroundColor: scenario.color }}
+                    />
+                    <span className="text-gray-300">{scenario.name}</span>
+                  </span>
+                </th>
+              ))}
+            </tr>
+          </thead>
+
+          <tbody>
+            {/* Parameters section */}
+            <SectionDivider label="Parameters" colSpan={computed.length + 1} />
+            {paramRows.map((row) => (
+              <TableRow key={row.label} row={row} computed={computed} />
+            ))}
+
+            {/* Results section */}
+            <SectionDivider label="Results" colSpan={computed.length + 1} />
+            {resultRows.map((row) => (
+              <TableRow key={row.label} row={row} computed={computed} />
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  );
+}
+
+// ---------------------------------------------------------------------------
+// Sub-components
+// ---------------------------------------------------------------------------
+
+function SectionDivider({ label, colSpan }: { label: string; colSpan: number }) {
+  return (
+    <tr>
+      <td
+        colSpan={colSpan}
+        className="border-t border-gray-800 pb-2 pt-4 text-xs font-semibold uppercase tracking-wider text-gray-600"
+      >
+        {label}
+      </td>
+    </tr>
+  );
+}
+
+interface TableRowProps {
+  row: RowDef;
+  computed: ComputedScenario[];
+}
+
+function TableRow({ row, computed }: TableRowProps) {
+  const values = computed.map((c) => row.getValue(c));
+  const maxValue = row.highlightMax ? Math.max(...values) : -Infinity;
+
+  return (
+    <tr className="border-t border-gray-800/60 transition-colors hover:bg-gray-800/30">
+      {/* Metric label */}
+      <td className="py-2.5 pr-4 text-xs font-medium text-gray-400">{row.label}</td>
+
+      {/* Values */}
+      {computed.map((c, i) => {
+        const value = values[i];
+        const isBest = row.highlightMax && value === maxValue && computed.length > 1;
+        return (
+          <td key={c.scenario.id} className="py-2.5 pl-4 text-right tabular-nums">
+            <span
+              className={
+                isBest
+                  ? 'font-semibold text-emerald-400'
+                  : 'font-normal text-gray-300'
+              }
+            >
+              {row.format(value)}
+            </span>
+            {isBest && (
+              <span className="ml-1.5 text-xs text-emerald-600">↑</span>
+            )}
+          </td>
+        );
+      })}
+    </tr>
+  );
+}

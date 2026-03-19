@@ -1,0 +1,190 @@
+import { useMemo } from 'react';
+import {
+  LineChart,
+  Line,
+  XAxis,
+  YAxis,
+  CartesianGrid,
+  Tooltip,
+  ResponsiveContainer,
+  type TooltipProps,
+} from 'recharts';
+import { type Scenario } from '../types/scenario';
+import { calculateYearlyBreakdown } from '../utils/compoundInterest';
+import { formatCurrency, formatCurrencyCompact } from '../utils/format';
+
+// ---------------------------------------------------------------------------
+// Types
+// ---------------------------------------------------------------------------
+
+export interface ScenarioComparisonChartProps {
+  scenarios: Scenario[];
+}
+
+// Each data point has a `year` key plus one key per scenario id.
+type ChartPoint = Record<string, number>;
+
+// ---------------------------------------------------------------------------
+// Chart data derivation
+// ---------------------------------------------------------------------------
+
+function buildChartData(scenarios: Scenario[]): ChartPoint[] {
+  if (scenarios.length === 0) return [];
+
+  const breakdowns = scenarios.map((s) => ({
+    id: s.id,
+    rows: calculateYearlyBreakdown(
+      s.inputs.initialInvestment,
+      s.inputs.monthlyContribution,
+      s.inputs.annualReturnRate / 100,
+      s.inputs.horizonYears,
+    ),
+  }));
+
+  const maxYears = Math.max(...scenarios.map((s) => s.inputs.horizonYears));
+
+  return Array.from({ length: maxYears }, (_, i) => {
+    const point: ChartPoint = { year: i + 1 };
+    for (const { id, rows } of breakdowns) {
+      if (i < rows.length) point[id] = rows[i].balance;
+    }
+    return point;
+  });
+}
+
+// ---------------------------------------------------------------------------
+// Custom tooltip
+// ---------------------------------------------------------------------------
+
+interface ComparisonTooltipProps extends TooltipProps<number, string> {
+  scenarios: Scenario[];
+}
+
+function ComparisonTooltip({ active, payload, label, scenarios }: ComparisonTooltipProps) {
+  if (!active || !payload?.length) return null;
+
+  const year = label as number;
+
+  // Build a quick id→value map from the payload
+  const valueMap: Record<string, number> = {};
+  for (const entry of payload) {
+    if (entry.dataKey && entry.value !== undefined) {
+      valueMap[entry.dataKey as string] = entry.value;
+    }
+  }
+
+  return (
+    <div className="rounded-xl border border-gray-700 bg-gray-900/95 px-4 py-3 shadow-xl backdrop-blur-sm">
+      <p className="mb-2.5 text-xs font-semibold uppercase tracking-wide text-gray-400">
+        Year {year}
+      </p>
+      <div className="flex flex-col gap-1.5">
+        {scenarios.map((s) => {
+          const value = valueMap[s.id];
+          if (value === undefined) return null;
+          return (
+            <div key={s.id} className="flex items-center justify-between gap-8">
+              <span className="flex items-center gap-1.5 text-xs text-gray-400">
+                <span
+                  className="inline-block h-2 w-2 rounded-full"
+                  style={{ backgroundColor: s.color }}
+                />
+                {s.name}
+              </span>
+              <span className="tabular-nums text-sm font-medium text-gray-100">
+                {formatCurrency(value)}
+              </span>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+// ---------------------------------------------------------------------------
+// Inline legend
+// ---------------------------------------------------------------------------
+
+function ChartLegend({ scenarios }: { scenarios: Scenario[] }) {
+  return (
+    <div className="flex flex-wrap gap-4">
+      {scenarios.map((s) => (
+        <div key={s.id} className="flex items-center gap-1.5">
+          <span
+            className="inline-block h-0.5 w-4 rounded-full"
+            style={{ backgroundColor: s.color }}
+          />
+          <span className="text-xs text-gray-400">{s.name}</span>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+// ---------------------------------------------------------------------------
+// ScenarioComparisonChart
+// ---------------------------------------------------------------------------
+
+export function ScenarioComparisonChart({ scenarios }: ScenarioComparisonChartProps) {
+  const chartData = useMemo(() => buildChartData(scenarios), [scenarios]);
+
+  return (
+    <div className="rounded-2xl border border-gray-800 bg-gray-900 p-6">
+      <div className="mb-6 flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <h2 className="text-base font-semibold text-gray-100">Balance Over Time</h2>
+          <p className="mt-0.5 text-sm text-gray-400">Portfolio balance for each scenario</p>
+        </div>
+        <ChartLegend scenarios={scenarios} />
+      </div>
+
+      <ResponsiveContainer width="100%" height={400}>
+        <LineChart data={chartData} margin={{ top: 4, right: 4, left: 8, bottom: 0 }}>
+          <CartesianGrid strokeDasharray="3 3" stroke="#374151" vertical={false} />
+
+          <XAxis
+            dataKey="year"
+            stroke="#4b5563"
+            tick={{ fill: '#9ca3af', fontSize: 12 }}
+            tickLine={false}
+            axisLine={{ stroke: '#374151' }}
+            tickFormatter={(v: number) => `Yr ${v}`}
+            interval="preserveStartEnd"
+          />
+
+          <YAxis
+            stroke="#4b5563"
+            tick={{ fill: '#9ca3af', fontSize: 12 }}
+            tickLine={false}
+            axisLine={false}
+            tickFormatter={(v: number) => formatCurrencyCompact(v)}
+            width={72}
+          />
+
+          <Tooltip
+            content={<ComparisonTooltip scenarios={scenarios} />}
+            cursor={{ stroke: '#4b5563', strokeWidth: 1, strokeDasharray: '4 4' }}
+          />
+
+          {scenarios.map((s) => (
+            <Line
+              key={s.id}
+              type="monotone"
+              dataKey={s.id}
+              name={s.name}
+              stroke={s.color}
+              strokeWidth={2}
+              dot={false}
+              activeDot={{ r: 4, fill: s.color, stroke: '#0f172a', strokeWidth: 2 }}
+              connectNulls={false}
+              isAnimationActive
+              animationDuration={1200}
+              animationEasing="ease-out"
+            />
+          ))}
+        </LineChart>
+      </ResponsiveContainer>
+    </div>
+  );
+}
