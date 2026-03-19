@@ -13,6 +13,10 @@ npm run preview   # Preview production build locally
 
 No test framework is configured yet.
 
+## Design System & Coding Conventions
+
+Read `.claude/SKILL.md` before writing any component. It specifies the Tailwind dark theme, teal/emerald accent palette, Recharts usage, `Intl.NumberFormat` rules, and TypeScript interface conventions.
+
 ## Architecture
 
 **Purpose:** Compound interest and investment simulator. Users enter an initial lump sum, monthly/annual contributions, expected annual return rate, and time horizon — the app renders a year-by-year breakdown with interactive charts showing contributions vs. compounded interest earned.
