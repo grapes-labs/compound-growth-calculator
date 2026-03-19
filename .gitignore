@@ -31,3 +31,8 @@ dist-ssr
 *.sw?
 
 .vercel
+
+# Playwright
+.playwright-mcp/
+test-results/
+playwright-report/
