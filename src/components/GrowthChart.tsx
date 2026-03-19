@@ -1,0 +1,220 @@
+import {
+  AreaChart,
+  Area,
+  XAxis,
+  YAxis,
+  CartesianGrid,
+  Tooltip,
+  ResponsiveContainer,
+  type TooltipProps,
+} from 'recharts';
+import { type YearlyBreakdown } from '../utils/compoundInterest';
+import { formatCurrency, formatCurrencyCompact } from '../utils/format';
+
+// ---------------------------------------------------------------------------
+// Types
+// ---------------------------------------------------------------------------
+
+export interface GrowthChartProps {
+  data: YearlyBreakdown[];
+}
+
+// ---------------------------------------------------------------------------
+// Custom tooltip
+// ---------------------------------------------------------------------------
+
+function CustomTooltip({ active, payload }: TooltipProps<number, string>) {
+  if (!active || !payload?.length) return null;
+
+  // The full YearlyBreakdown row lives on payload[0].payload
+  const row = payload[0].payload as YearlyBreakdown;
+
+  return (
+    <div className="rounded-xl border border-gray-700 bg-gray-900/95 px-4 py-3 shadow-xl backdrop-blur-sm">
+      <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-gray-400">
+        Year {row.year}
+      </p>
+      <div className="flex flex-col gap-1.5">
+        <TooltipRow
+          label="Total Balance"
+          value={row.balance}
+          className="text-gray-100"
+          bold
+        />
+        <div className="my-1 border-t border-gray-700" />
+        <TooltipRow
+          label="Contributed"
+          value={row.totalContributed}
+          swatch="#2dd4bf"
+          className="text-teal-300"
+        />
+        <TooltipRow
+          label="Interest Earned"
+          value={row.totalInterest}
+          swatch="#34d399"
+          className="text-emerald-400"
+        />
+      </div>
+    </div>
+  );
+}
+
+interface TooltipRowProps {
+  label: string;
+  value: number;
+  className?: string;
+  swatch?: string;
+  bold?: boolean;
+}
+
+function TooltipRow({ label, value, className = '', swatch, bold }: TooltipRowProps) {
+  return (
+    <div className="flex items-center justify-between gap-6">
+      <span className="flex items-center gap-1.5 text-xs text-gray-400">
+        {swatch && (
+          <span
+            className="inline-block h-2 w-2 rounded-full"
+            style={{ backgroundColor: swatch }}
+          />
+        )}
+        {label}
+      </span>
+      <span
+        className={`tabular-nums text-sm ${bold ? 'font-semibold' : 'font-medium'} ${className}`}
+      >
+        {formatCurrency(value)}
+      </span>
+    </div>
+  );
+}
+
+// ---------------------------------------------------------------------------
+// Legend
+// ---------------------------------------------------------------------------
+
+function ChartLegend() {
+  return (
+    <div className="flex items-center gap-5">
+      <LegendItem color="#2dd4bf" label="Contributed" />
+      <LegendItem color="#34d399" label="Interest Earned" />
+    </div>
+  );
+}
+
+interface LegendItemProps {
+  color: string;
+  label: string;
+}
+
+function LegendItem({ color, label }: LegendItemProps) {
+  return (
+    <div className="flex items-center gap-1.5">
+      <span className="inline-block h-2.5 w-2.5 rounded-sm" style={{ backgroundColor: color }} />
+      <span className="text-xs text-gray-400">{label}</span>
+    </div>
+  );
+}
+
+// ---------------------------------------------------------------------------
+// GrowthChart
+// ---------------------------------------------------------------------------
+
+export function GrowthChart({ data }: GrowthChartProps) {
+  if (data.length === 0) {
+    return (
+      <div className="flex h-[400px] items-center justify-center rounded-2xl border border-gray-800 bg-gray-900">
+        <p className="text-sm text-gray-600">No data to display.</p>
+      </div>
+    );
+  }
+
+  return (
+    <div className="rounded-2xl border border-gray-800 bg-gray-900 p-6">
+      {/* Header */}
+      <div className="mb-6 flex items-start justify-between">
+        <div>
+          <h2 className="text-base font-semibold text-gray-100">Portfolio Growth</h2>
+          <p className="mt-0.5 text-sm text-gray-400">
+            Contributions vs. interest earned over time
+          </p>
+        </div>
+        <ChartLegend />
+      </div>
+
+      {/* Chart */}
+      <ResponsiveContainer width="100%" height={400}>
+        <AreaChart data={data} margin={{ top: 4, right: 4, left: 8, bottom: 0 }}>
+          {/* Gradient definitions */}
+          <defs>
+            <linearGradient id="gradContributed" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="5%" stopColor="#14b8a6" stopOpacity={0.5} />
+              <stop offset="95%" stopColor="#14b8a6" stopOpacity={0.15} />
+            </linearGradient>
+            <linearGradient id="gradInterest" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="5%" stopColor="#34d399" stopOpacity={0.55} />
+              <stop offset="95%" stopColor="#34d399" stopOpacity={0.1} />
+            </linearGradient>
+          </defs>
+
+          <CartesianGrid strokeDasharray="3 3" stroke="#374151" vertical={false} />
+
+          <XAxis
+            dataKey="year"
+            stroke="#4b5563"
+            tick={{ fill: '#9ca3af', fontSize: 12 }}
+            tickLine={false}
+            axisLine={{ stroke: '#374151' }}
+            tickFormatter={(v: number) => `Yr ${v}`}
+            interval="preserveStartEnd"
+          />
+
+          <YAxis
+            stroke="#4b5563"
+            tick={{ fill: '#9ca3af', fontSize: 12 }}
+            tickLine={false}
+            axisLine={false}
+            tickFormatter={(v: number) => formatCurrencyCompact(v)}
+            width={72}
+          />
+
+          <Tooltip
+            content={<CustomTooltip />}
+            cursor={{ stroke: '#4b5563', strokeWidth: 1, strokeDasharray: '4 4' }}
+          />
+
+          {/* Base area: total contributed */}
+          <Area
+            type="monotone"
+            dataKey="totalContributed"
+            name="Contributed"
+            stackId="growth"
+            stroke="#2dd4bf"
+            strokeWidth={2}
+            fill="url(#gradContributed)"
+            dot={false}
+            activeDot={{ r: 4, fill: '#2dd4bf', stroke: '#0f172a', strokeWidth: 2 }}
+            isAnimationActive
+            animationDuration={1200}
+            animationEasing="ease-out"
+          />
+
+          {/* Top area: interest earned (stacked above contributed) */}
+          <Area
+            type="monotone"
+            dataKey="totalInterest"
+            name="Interest Earned"
+            stackId="growth"
+            stroke="#34d399"
+            strokeWidth={2}
+            fill="url(#gradInterest)"
+            dot={false}
+            activeDot={{ r: 4, fill: '#34d399', stroke: '#0f172a', strokeWidth: 2 }}
+            isAnimationActive
+            animationDuration={1400}
+            animationEasing="ease-out"
+          />
+        </AreaChart>
+      </ResponsiveContainer>
+    </div>
+  );
+}
