@@ -11,7 +11,7 @@ npm run lint      # Run ESLint
 npm run preview   # Preview production build locally
 ```
 
-No test framework is configured yet.
+**Test framework:** Vitest. Run `npm test` (single pass) or `npm run test:watch` (interactive). Test files live alongside source as `*.test.ts`.
 
 ## Design System & Coding Conventions
 
