@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import { NavBar } from '../components/NavBar';
+import { Footer } from '../components/Footer';
 import { InvestmentForm, type InvestmentInputs } from '../components/InvestmentForm';
 import { GrowthChart } from '../components/GrowthChart';
 import { SummaryStats } from '../components/SummaryStats';
@@ -166,6 +167,7 @@ export function Calculator() {
           )}
         </main>
       </div>
+      <Footer />
     </div>
   );
 }

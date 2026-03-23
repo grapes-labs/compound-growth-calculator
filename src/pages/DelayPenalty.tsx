@@ -12,6 +12,7 @@ import {
   ResponsiveContainer,
 } from 'recharts';
 import { NavBar } from '../components/NavBar';
+import { Footer } from '../components/Footer';
 import { InvestmentForm, type InvestmentInputs } from '../components/InvestmentForm';
 import { delayPenalty } from '../utils/compoundInterest';
 import { formatCurrency, formatCurrencyCompact } from '../utils/formatCurrency';
@@ -338,6 +339,7 @@ export function DelayPenalty() {
 
         </div>
       </main>
+      <Footer />
     </div>
   );
 }

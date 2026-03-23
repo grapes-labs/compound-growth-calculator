@@ -2,9 +2,9 @@ export function Footer() {
   const year = new Date().getFullYear();
 
   return (
-    <footer className="mt-auto border-t border-gray-200 bg-white py-6 dark:border-gray-800 dark:bg-gray-950">
+    <footer className="border-t border-outline-variant/40 bg-background py-6">
       <div className="mx-auto max-w-screen-xl px-4 sm:px-6 lg:px-8">
-        <p className="text-center text-xs text-gray-400 dark:text-gray-600">
+        <p className="text-center text-xs text-on-surface-variant">
           © {year} Compound Growth. All rights reserved.
         </p>
       </div>
