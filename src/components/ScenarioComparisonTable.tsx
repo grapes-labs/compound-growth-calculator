@@ -30,7 +30,7 @@ interface RowDef {
 }
 
 // ---------------------------------------------------------------------------
-// Row definitions (currency-agnostic; format fn receives currency at render)
+// Row definitions
 // ---------------------------------------------------------------------------
 
 const ROWS: RowDef[] = [
@@ -122,19 +122,30 @@ export function ScenarioComparisonTable({ scenarios }: ScenarioComparisonTablePr
   const resultRows = ROWS.filter((r) => r.section === 'results');
 
   return (
-    <div className="rounded-2xl border border-gray-200 bg-white p-6 dark:border-gray-800 dark:bg-gray-900">
-      <h2 className="mb-5 text-base font-semibold text-gray-900 dark:text-gray-100">Side-by-Side Comparison</h2>
+    <div className="rounded-xl bg-surface-container-high p-6">
+      <h2 className="mb-5 font-headline text-base font-semibold text-on-surface">
+        Side-by-Side Comparison
+      </h2>
 
       <div className="overflow-x-auto">
-        <table className="w-full min-w-[480px] border-collapse text-sm" aria-label="Side-by-side scenario comparison">
+        <table
+          className="w-full min-w-[480px] border-collapse text-sm"
+          aria-label="Side-by-side scenario comparison"
+        >
           <thead>
             <tr>
-              <th scope="col" className="w-44 pb-3 text-left text-xs font-medium uppercase tracking-wider text-gray-500 dark:text-gray-400" />
+              <th
+                scope="col"
+                className="w-44 pb-3 text-left text-xs font-medium uppercase tracking-wider text-on-surface-variant"
+              />
               {computed.map(({ scenario }) => (
                 <th key={scenario.id} scope="col" className="pb-3 text-right text-xs font-medium">
                   <span className="flex items-center justify-end gap-1.5">
-                    <span className="inline-block h-2 w-2 rounded-full" style={{ backgroundColor: scenario.color }} />
-                    <span className="text-gray-700 dark:text-gray-300">{scenario.name}</span>
+                    <span
+                      className="inline-block h-2 w-2 rounded-full"
+                      style={{ backgroundColor: scenario.color }}
+                    />
+                    <span className="text-on-surface-variant">{scenario.name}</span>
                   </span>
                 </th>
               ))}
@@ -167,7 +178,7 @@ function SectionDivider({ label, colSpan }: { label: string; colSpan: number }) 
     <tr>
       <td
         colSpan={colSpan}
-        className="border-t border-gray-200 pb-2 pt-4 text-xs font-semibold uppercase tracking-wider text-gray-500 dark:border-gray-800 dark:text-gray-400"
+        className="border-t border-outline-variant/40 pb-2 pt-4 text-xs font-semibold uppercase tracking-wider text-on-surface-variant"
       >
         {label}
       </td>
@@ -186,18 +197,28 @@ function TableRow({ row, computed, currency }: TableRowProps) {
   const maxValue = row.highlightMax ? Math.max(...values) : -Infinity;
 
   return (
-    <tr className="border-t border-gray-200/60 transition-colors hover:bg-gray-50 dark:border-gray-800/60 dark:hover:bg-gray-800/30">
-      <td className="py-2.5 pr-4 text-xs font-medium text-gray-500 dark:text-gray-400">{row.label}</td>
+    <tr className="border-t border-outline-variant/30 transition-colors hover:bg-surface-variant/20">
+      <td className="py-2.5 pr-4 text-xs font-medium text-on-surface-variant">{row.label}</td>
 
       {computed.map((c, i) => {
         const value = values[i];
         const isBest = row.highlightMax && value === maxValue && computed.length > 1;
         return (
           <td key={c.scenario.id} className="py-2.5 pl-4 text-right tabular-nums">
-            <span className={isBest ? 'font-semibold text-emerald-700 dark:text-emerald-400' : 'font-normal text-gray-700 dark:text-gray-300'}>
+            <span
+              className={
+                isBest
+                  ? 'font-semibold text-primary'
+                  : 'font-normal text-on-surface'
+              }
+            >
               {row.format(value, currency)}
             </span>
-            {isBest && <span className="ml-1.5 text-xs text-emerald-700 dark:text-emerald-400" aria-label="best">↑</span>}
+            {isBest && (
+              <span className="ml-1.5 text-xs text-primary" aria-label="best">
+                ↑
+              </span>
+            )}
           </td>
         );
       })}

@@ -14,9 +14,11 @@ export interface SummaryStatsProps {
 
 interface StatCardDef {
   label: string;
-  description: string;
-  accentClass: string;
-  accentBarClass: string;
+  icon: string;
+  iconClass: string;
+  badgeClass: string;
+  valueClass: string;
+  getBadge: (row: YearlyBreakdown) => string;
   getValue: (row: YearlyBreakdown) => number;
   format: (v: number) => string;
 }
@@ -35,26 +37,30 @@ function StatCard({ def, row }: StatCardProps) {
   const animated = useCountUp(target);
 
   return (
-    <div className="relative flex flex-col overflow-hidden rounded-2xl border border-gray-200 bg-white p-4 sm:p-5 dark:border-gray-800 dark:bg-gray-900">
-      {/* Accent bar */}
-      <div className={`absolute left-0 right-0 top-0 h-0.5 ${def.accentBarClass}`} />
+    <div className="flex flex-col justify-between rounded-xl bg-surface-container-high p-8">
+      {/* Top row: icon + badge */}
+      <div className="flex items-start justify-between">
+        <span className={`material-symbols-outlined text-2xl leading-none ${def.iconClass}`}>
+          {def.icon}
+        </span>
+        <span className={`rounded px-2 py-1 text-[10px] font-black ${def.badgeClass}`}>
+          {def.getBadge(row)}
+        </span>
+      </div>
 
-      {/* Label */}
-      <p className="text-xs font-medium uppercase tracking-wider text-gray-500 dark:text-gray-400">
-        {def.label}
-      </p>
-
-      {/* Animated value */}
-      <p
-        aria-live="polite"
-        aria-atomic="true"
-        className={`mt-3 text-2xl font-semibold tabular-nums leading-none ${def.accentClass}`}
-      >
-        {def.format(animated)}
-      </p>
-
-      {/* Description */}
-      <p className="mt-2 text-xs text-gray-500 dark:text-gray-400">{def.description}</p>
+      {/* Metric */}
+      <div className="mt-8">
+        <p className="text-xs font-bold uppercase tracking-widest text-on-surface-variant">
+          {def.label}
+        </p>
+        <p
+          aria-live="polite"
+          aria-atomic="true"
+          className={`mt-1 font-headline text-3xl font-extrabold tabular-nums ${def.valueClass}`}
+        >
+          {def.format(animated)}
+        </p>
+      </div>
     </div>
   );
 }
@@ -68,34 +74,46 @@ export function SummaryStats({ data }: SummaryStatsProps) {
 
   const CARDS: StatCardDef[] = [
     {
-      label: 'Final Balance',
-      description: 'Total portfolio value at end of horizon',
-      accentClass: 'text-teal-700 dark:text-teal-400',
-      accentBarClass: 'bg-teal-500',
+      label: 'Future Value',
+      icon: 'account_balance_wallet',
+      iconClass: 'text-primary',
+      badgeClass: 'bg-primary/10 text-primary',
+      valueClass: 'text-on-surface',
+      getBadge: () => 'FINAL',
       getValue: (row) => row.balance,
       format: (v) => formatCurrency(v, currency),
     },
     {
-      label: 'Total Contributed',
-      description: 'Principal + all monthly contributions',
-      accentClass: 'text-gray-900 dark:text-gray-100',
-      accentBarClass: 'bg-gray-600',
-      getValue: (row) => row.totalContributed,
-      format: (v) => formatCurrency(v, currency),
-    },
-    {
-      label: 'Interest Earned',
-      description: 'Pure compound growth above contributions',
-      accentClass: 'text-emerald-700 dark:text-emerald-400',
-      accentBarClass: 'bg-emerald-500',
+      label: 'Total Interest Earned',
+      icon: 'trending_up',
+      iconClass: 'text-secondary',
+      badgeClass: 'bg-secondary/10 text-secondary',
+      valueClass: 'text-secondary',
+      getBadge: (row) => {
+        if (row.totalContributed <= 0) return '+0%';
+        const pct = Math.round((row.totalInterest / row.totalContributed) * 100);
+        return `+${pct}%`;
+      },
       getValue: (row) => row.totalInterest,
       format: (v) => formatCurrency(v, currency),
     },
     {
+      label: 'Total Contributed',
+      icon: 'savings',
+      iconClass: 'text-tertiary',
+      badgeClass: 'bg-tertiary/10 text-tertiary',
+      valueClass: 'text-on-surface',
+      getBadge: () => 'CORE',
+      getValue: (row) => row.totalContributed,
+      format: (v) => formatCurrency(v, currency),
+    },
+    {
       label: 'Return Multiple',
-      description: 'Interest earned per unit contributed',
-      accentClass: 'text-emerald-700 dark:text-emerald-400',
-      accentBarClass: 'bg-gradient-to-r from-teal-500 to-emerald-400',
+      icon: 'emoji_events',
+      iconClass: 'text-primary-dim',
+      badgeClass: 'bg-primary/10 text-primary',
+      valueClass: 'text-primary',
+      getBadge: () => 'MULT',
       getValue: (row) =>
         row.totalContributed > 0 ? row.totalInterest / row.totalContributed : 0,
       format: formatMultiple,
@@ -108,12 +126,17 @@ export function SummaryStats({ data }: SummaryStatsProps) {
         {CARDS.map((def) => (
           <div
             key={def.label}
-            className="flex flex-col rounded-2xl border border-gray-200 bg-white p-4 sm:p-5 dark:border-gray-800 dark:bg-gray-900"
+            className="rounded-xl bg-surface-container-high p-8"
           >
-            <p className="text-xs font-medium uppercase tracking-wider text-gray-500 dark:text-gray-400">
+            <span className={`material-symbols-outlined text-2xl leading-none ${def.iconClass}`}>
+              {def.icon}
+            </span>
+            <p className="mt-6 text-xs font-bold uppercase tracking-widest text-on-surface-variant">
               {def.label}
             </p>
-            <p className="mt-3 text-2xl font-semibold text-gray-400 dark:text-gray-500">—</p>
+            <p className="mt-1 font-headline text-3xl font-extrabold text-on-surface-variant/40">
+              —
+            </p>
           </div>
         ))}
       </div>

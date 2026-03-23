@@ -1,9 +1,9 @@
 import { useMemo, useState } from 'react';
 import { NavBar } from '../components/NavBar';
-import { Footer } from '../components/Footer';
 import { InvestmentForm, type InvestmentInputs } from '../components/InvestmentForm';
 import { GrowthChart } from '../components/GrowthChart';
 import { SummaryStats } from '../components/SummaryStats';
+import { WealthMilestone } from '../components/WealthMilestone';
 import { ScenarioManager } from '../components/ScenarioManager';
 import { ScenarioComparisonChart } from '../components/ScenarioComparisonChart';
 import { ScenarioComparisonTable } from '../components/ScenarioComparisonTable';
@@ -34,7 +34,6 @@ export function Calculator() {
   const [fileError, setFileError] = useState<string | null>(null);
   const { currency } = useCurrency();
 
-  // Convert display-currency inputs to EUR before calculating
   const breakdown = useMemo(
     () =>
       calculateYearlyBreakdown(
@@ -46,11 +45,15 @@ export function Calculator() {
     [inputs, currency],
   );
 
+  const eurInitialInvestment = useMemo(
+    () => toEur(inputs.initialInvestment, currency),
+    [inputs.initialInvestment, currency],
+  );
+
   function handleSaveScenario(name: string) {
     if (scenarios.length >= SCENARIO_COLORS.length) return;
     const color = SCENARIO_COLORS[scenarios.length];
     const finalRow = breakdown[breakdown.length - 1];
-    // Store EUR-based inputs in scenario for consistent cross-currency comparison
     const eurInputs: InvestmentInputs = {
       ...inputs,
       initialInvestment: toEur(inputs.initialInvestment, currency),
@@ -99,18 +102,16 @@ export function Calculator() {
   }
 
   return (
-    <div className="flex min-h-screen flex-col bg-gray-50 text-gray-900 dark:bg-gray-950 dark:text-gray-100">
+    <div className="min-h-screen bg-background text-on-surface">
       <NavBar />
 
       <div className="px-4 py-10 sm:px-6 lg:px-8">
         <header className="mx-auto mb-8 max-w-screen-xl">
-          <h1 className="text-2xl font-bold tracking-tight text-gray-900 dark:text-gray-100">
-            Compound Growth{' '}
-            <span className="bg-gradient-to-r from-teal-400 to-emerald-400 bg-clip-text text-transparent">
-              Calculator
-            </span>
+          <h1 className="font-headline text-2xl font-bold tracking-tight text-on-surface">
+            Compound{' '}
+            <span className="text-primary">Growth</span>
           </h1>
-          <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
+          <p className="mt-1 text-sm text-on-surface-variant">
             See how your investments grow over time with the power of compounding.
           </p>
         </header>
@@ -118,6 +119,9 @@ export function Calculator() {
         <main className="mx-auto max-w-screen-xl space-y-6">
           {/* Summary row */}
           <SummaryStats data={breakdown} />
+
+          {/* Wealth milestone */}
+          <WealthMilestone data={breakdown} initialInvestment={eurInitialInvestment} />
 
           {/* Form column + Chart column */}
           <div className="flex flex-col gap-6 lg:flex-row">
@@ -142,11 +146,11 @@ export function Calculator() {
           {scenarios.length >= 1 && (
             <section className="space-y-6" aria-label="Scenario Comparison">
               <div className="flex items-center gap-3">
-                <div className="h-px flex-1 bg-gray-200 dark:bg-gray-800" />
-                <span className="text-xs font-medium uppercase tracking-widest text-gray-400 dark:text-gray-600">
+                <div className="h-px flex-1 bg-outline-variant/40" />
+                <span className="text-xs font-medium uppercase tracking-widest text-on-surface-variant/60">
                   Scenario Comparison
                 </span>
-                <div className="h-px flex-1 bg-gray-200 dark:bg-gray-800" />
+                <div className="h-px flex-1 bg-outline-variant/40" />
               </div>
 
               <ScenarioComparisonChart scenarios={scenarios} />
@@ -156,13 +160,12 @@ export function Calculator() {
 
           {/* Exchange rate disclaimer */}
           {currency !== 'EUR' && (
-            <p className="text-center text-xs text-gray-500 dark:text-gray-400">
+            <p className="text-center text-xs text-on-surface-variant/60">
               Exchange rates are approximate and for illustrative purposes only.
             </p>
           )}
         </main>
       </div>
-      <Footer />
     </div>
   );
 }

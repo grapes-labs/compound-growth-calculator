@@ -64,7 +64,13 @@ interface ComparisonTooltipProps {
   currency: string;
 }
 
-function ComparisonTooltip({ active, payload, label, scenarios, currency }: ComparisonTooltipProps) {
+function ComparisonTooltip({
+  active,
+  payload,
+  label,
+  scenarios,
+  currency,
+}: ComparisonTooltipProps) {
   if (!active || !payload?.length) return null;
 
   const year = label as number;
@@ -77,8 +83,8 @@ function ComparisonTooltip({ active, payload, label, scenarios, currency }: Comp
   }
 
   return (
-    <div className="rounded-xl border border-gray-200 bg-white/95 px-4 py-3 shadow-xl backdrop-blur-sm dark:border-gray-700 dark:bg-gray-900/95">
-      <p className="mb-2.5 text-xs font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400">
+    <div className="glass-panel rounded-xl border border-white/5 px-4 py-3 shadow-2xl">
+      <p className="mb-2.5 text-[10px] font-bold uppercase tracking-wide text-on-surface-variant">
         Year {year}
       </p>
       <div className="flex flex-col gap-1.5">
@@ -87,11 +93,14 @@ function ComparisonTooltip({ active, payload, label, scenarios, currency }: Comp
           if (value === undefined) return null;
           return (
             <div key={s.id} className="flex items-center justify-between gap-8">
-              <span className="flex items-center gap-1.5 text-xs text-gray-500 dark:text-gray-400">
-                <span className="inline-block h-2 w-2 rounded-full" style={{ backgroundColor: s.color }} />
+              <span className="flex items-center gap-1.5 text-xs text-on-surface-variant">
+                <span
+                  className="inline-block h-2 w-2 rounded-full"
+                  style={{ backgroundColor: s.color }}
+                />
                 {s.name}
               </span>
-              <span className="tabular-nums text-sm font-medium text-gray-900 dark:text-gray-100">
+              <span className="tabular-nums text-sm font-medium text-on-surface">
                 {formatCurrency(value, currency)}
               </span>
             </div>
@@ -111,8 +120,11 @@ function ChartLegend({ scenarios }: { scenarios: Scenario[] }) {
     <div className="flex flex-wrap gap-4">
       {scenarios.map((s) => (
         <div key={s.id} className="flex items-center gap-1.5">
-          <span className="inline-block h-0.5 w-4 rounded-full" style={{ backgroundColor: s.color }} />
-          <span className="text-xs text-gray-500 dark:text-gray-400">{s.name}</span>
+          <span
+            className="inline-block h-0.5 w-4 rounded-full"
+            style={{ backgroundColor: s.color }}
+          />
+          <span className="text-xs text-on-surface-variant">{s.name}</span>
         </div>
       ))}
     </div>
@@ -129,16 +141,24 @@ export function ScenarioComparisonChart({ scenarios }: ScenarioComparisonChartPr
   const { currency } = useCurrency();
 
   return (
-    <div className="rounded-2xl border border-gray-200 bg-white p-6 dark:border-gray-800 dark:bg-gray-900">
+    <div className="rounded-xl bg-surface-container-high p-6">
       <div className="mb-6 flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h2 className="text-base font-semibold text-gray-900 dark:text-gray-100">Balance Over Time</h2>
-          <p className="mt-0.5 text-sm text-gray-500 dark:text-gray-400">Portfolio balance for each scenario</p>
+          <h2 className="font-headline text-base font-semibold text-on-surface">
+            Balance Over Time
+          </h2>
+          <p className="mt-0.5 text-sm text-on-surface-variant">
+            Portfolio balance for each scenario
+          </p>
         </div>
         <ChartLegend scenarios={scenarios} />
       </div>
 
-      <ResponsiveContainer width="100%" height={400} aria-label="Line chart comparing portfolio balance over time for each saved scenario">
+      <ResponsiveContainer
+        width="100%"
+        height={400}
+        aria-label="Line chart comparing portfolio balance over time for each saved scenario"
+      >
         <LineChart data={chartData} margin={{ top: 4, right: 4, left: 8, bottom: 0 }}>
           <CartesianGrid strokeDasharray="3 3" stroke={colors.grid} vertical={false} />
 
@@ -175,7 +195,7 @@ export function ScenarioComparisonChart({ scenarios }: ScenarioComparisonChartPr
               stroke={s.color}
               strokeWidth={2}
               dot={false}
-              activeDot={{ r: 4, fill: s.color, stroke: '#0f172a', strokeWidth: 2 }}
+              activeDot={{ r: 4, fill: s.color, stroke: '#060e20', strokeWidth: 2 }}
               connectNulls={false}
               isAnimationActive
               animationDuration={1200}

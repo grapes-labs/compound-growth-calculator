@@ -12,7 +12,6 @@ import {
   ResponsiveContainer,
 } from 'recharts';
 import { NavBar } from '../components/NavBar';
-import { Footer } from '../components/Footer';
 import { InvestmentForm, type InvestmentInputs } from '../components/InvestmentForm';
 import { delayPenalty } from '../utils/compoundInterest';
 import { formatCurrency, formatCurrencyCompact } from '../utils/formatCurrency';
@@ -34,7 +33,7 @@ const DEFAULT_INPUTS: InvestmentInputs = {
 };
 
 const DELAY_SCENARIOS = [
-  { delay: 0,  label: 'Start Today',    color: '#2dd4bf' },
+  { delay: 0,  label: 'Start Today',    color: '#69f6b8' },
   { delay: 2,  label: 'Wait 2 Years',   color: '#fbbf24' },
   { delay: 5,  label: 'Wait 5 Years',   color: '#f97316' },
   { delay: 10, label: 'Wait 10 Years',  color: '#fb7185' },
@@ -43,21 +42,21 @@ const DELAY_SCENARIOS = [
 const IMPACT_SCENARIOS = [
   {
     delay: 2,
-    borderClass: 'border-amber-400/40 dark:border-amber-900/40',
-    bgClass:     'bg-amber-50 dark:bg-amber-950/20',
-    textClass:   'text-amber-700 dark:text-amber-400',
+    borderClass: 'border-amber-400/30',
+    bgClass:     'bg-amber-500/5',
+    textClass:   'text-amber-400',
   },
   {
     delay: 5,
-    borderClass: 'border-orange-400/40 dark:border-orange-900/40',
-    bgClass:     'bg-orange-50 dark:bg-orange-950/20',
-    textClass:   'text-orange-700 dark:text-orange-400',
+    borderClass: 'border-orange-400/30',
+    bgClass:     'bg-orange-500/5',
+    textClass:   'text-orange-400',
   },
   {
     delay: 10,
-    borderClass: 'border-rose-400/40 dark:border-rose-900/40',
-    bgClass:     'bg-rose-50 dark:bg-rose-950/20',
-    textClass:   'text-rose-700 dark:text-rose-400',
+    borderClass: 'border-rose-400/30',
+    bgClass:     'bg-rose-500/5',
+    textClass:   'text-rose-400',
   },
 ] as const;
 
@@ -68,8 +67,8 @@ const IMPACT_SCENARIOS = [
 interface ChartPoint {
   label: string;
   delay: number;
-  balance: number;       // EUR value
-  costOfDelay: number;   // EUR value
+  balance: number;
+  costOfDelay: number;
   percentageLost: number;
   color: string;
 }
@@ -97,29 +96,29 @@ function DelayTooltip({ active, payload, currency }: TooltipContentProps) {
   const point = payload[0].payload as ChartPoint;
 
   return (
-    <div className="rounded-xl border border-gray-200 bg-white/95 px-4 py-3 shadow-xl backdrop-blur-sm dark:border-gray-700 dark:bg-gray-900/95">
-      <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400">
+    <div className="glass-panel rounded-xl border border-white/5 px-4 py-3 shadow-2xl">
+      <p className="mb-2 text-[10px] font-bold uppercase tracking-wide text-on-surface-variant">
         {point.label}
       </p>
       <div className="flex flex-col gap-1.5">
         <div className="flex items-center justify-between gap-8">
-          <span className="text-xs text-gray-500 dark:text-gray-400">Final Balance</span>
-          <span className="tabular-nums text-sm font-semibold text-gray-900 dark:text-gray-100">
+          <span className="text-xs text-on-surface-variant">Final Balance</span>
+          <span className="tabular-nums text-sm font-semibold text-on-surface">
             {formatCurrency(point.balance, currency)}
           </span>
         </div>
         {point.delay > 0 && (
           <>
-            <div className="my-1 border-t border-gray-200 dark:border-gray-800" />
+            <div className="my-1 border-t border-white/10" />
             <div className="flex items-center justify-between gap-8">
-              <span className="text-xs text-gray-500 dark:text-gray-400">Lost to delay</span>
-              <span className="tabular-nums text-sm font-semibold text-rose-700 dark:text-rose-400">
+              <span className="text-xs text-on-surface-variant">Lost to delay</span>
+              <span className="tabular-nums text-sm font-semibold text-error">
                 −{formatCurrency(point.costOfDelay, currency)}
               </span>
             </div>
             <div className="flex items-center justify-between gap-8">
-              <span className="text-xs text-gray-500 dark:text-gray-400">% of potential</span>
-              <span className="tabular-nums text-sm font-medium text-rose-700 dark:text-rose-400">
+              <span className="text-xs text-on-surface-variant">% of potential</span>
+              <span className="tabular-nums text-sm font-medium text-error">
                 −{formatPercent(point.percentageLost)}
               </span>
             </div>
@@ -147,14 +146,14 @@ function ImpactCard({ result, borderClass, bgClass, textClass, currency }: Impac
   const animatedPct  = useCountUp(result.percentageLost);
 
   return (
-    <div className={`rounded-2xl border ${borderClass} ${bgClass} p-5`}>
+    <div className={`rounded-xl border ${borderClass} ${bgClass} p-5`}>
       <p className={`text-xs font-semibold uppercase tracking-wider ${textClass}`}>
         Wait {result.delay} years
       </p>
-      <p className="mt-3 text-2xl font-bold tabular-nums text-gray-900 dark:text-gray-100">
+      <p className="mt-3 font-headline text-2xl font-bold tabular-nums text-on-surface">
         −{formatCurrency(animatedCost, currency)}
       </p>
-      <p className="mt-0.5 text-xs text-gray-500 dark:text-gray-400">less than starting today</p>
+      <p className="mt-0.5 text-xs text-on-surface-variant">less than starting today</p>
       <p className={`mt-3 text-sm font-semibold tabular-nums ${textClass}`}>
         {formatPercent(animatedPct)} of wealth lost
       </p>
@@ -200,7 +199,7 @@ export function DelayPenalty() {
   const animated5yrCost   = useCountUp(penalty5yr.costOfDelay);
 
   return (
-    <div className="flex min-h-screen flex-col bg-gray-50 text-gray-900 dark:bg-gray-950 dark:text-gray-100">
+    <div className="min-h-screen bg-background text-on-surface">
       <NavBar />
 
       <main className="px-4 py-10 sm:px-6 lg:px-8">
@@ -208,31 +207,29 @@ export function DelayPenalty() {
 
           {/* Page header */}
           <header>
-            <h1 className="text-2xl font-bold tracking-tight text-gray-900 dark:text-gray-100">
+            <h1 className="font-headline text-2xl font-bold tracking-tight text-on-surface">
               The True{' '}
-              <span className="bg-gradient-to-r from-orange-400 to-rose-400 bg-clip-text text-transparent">
-                Cost of Waiting
-              </span>
+              <span className="text-error">Cost of Waiting</span>
             </h1>
-            <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
+            <p className="mt-1 text-sm text-on-surface-variant">
               Every year you delay, compound interest works against you instead of for you.
             </p>
           </header>
 
           {/* Headline card */}
-          <div className="rounded-2xl border border-rose-400/40 bg-rose-50 px-6 py-5 dark:border-rose-900/40 dark:bg-rose-950/20">
-            <p className="text-xs font-semibold uppercase tracking-wider text-rose-700 dark:text-rose-400">
+          <div className="rounded-xl border border-error/30 bg-error/5 px-6 py-5">
+            <p className="text-xs font-semibold uppercase tracking-wider text-error">
               The cost of waiting
             </p>
-            <p className="mt-2 text-3xl font-bold leading-tight text-gray-900 dark:text-gray-100">
+            <p className="mt-2 font-headline text-3xl font-bold leading-tight text-on-surface">
               Waiting 5 years costs you{' '}
-              <span className="tabular-nums text-rose-700 dark:text-rose-400">
+              <span className="tabular-nums text-error">
                 {formatCurrency(animated5yrCost, currency)}
               </span>
             </p>
-            <p className="mt-1.5 text-sm text-gray-500 dark:text-gray-400">
+            <p className="mt-1.5 text-sm text-on-surface-variant">
               That&apos;s{' '}
-              <span className="font-medium text-rose-700 dark:text-rose-400">
+              <span className="font-medium text-error">
                 {formatPercent(penalty5yr.percentageLost)}
               </span>{' '}
               of your potential final balance — permanently out of reach.
@@ -246,18 +243,22 @@ export function DelayPenalty() {
             </div>
 
             <div className="w-full lg:w-2/3">
-              <div className="rounded-2xl border border-gray-200 bg-white p-6 dark:border-gray-800 dark:bg-gray-900">
+              <div className="rounded-xl bg-surface-container-high p-6">
                 <div className="mb-6">
-                  <h2 className="text-base font-semibold text-gray-900 dark:text-gray-100">
+                  <h2 className="font-headline text-base font-semibold text-on-surface">
                     Final Balance by Start Date
                   </h2>
-                  <p className="mt-0.5 text-sm text-gray-500 dark:text-gray-400">
+                  <p className="mt-0.5 text-sm text-on-surface-variant">
                     Same contribution and rate — only the start date changes.
                     The dashed line shows your full potential.
                   </p>
                 </div>
 
-                <ResponsiveContainer width="100%" height={380} aria-label="Bar chart showing final portfolio balance for each delay scenario">
+                <ResponsiveContainer
+                  width="100%"
+                  height={380}
+                  aria-label="Bar chart showing final portfolio balance for each delay scenario"
+                >
                   <BarChart
                     data={chartData}
                     margin={{ top: 28, right: 4, left: 8, bottom: 0 }}
@@ -284,12 +285,12 @@ export function DelayPenalty() {
 
                     <Tooltip
                       content={<DelayTooltip currency={currency} />}
-                      cursor={{ fill: '#00000008' }}
+                      cursor={{ fill: 'rgba(255,255,255,0.03)' }}
                     />
 
                     <ReferenceLine
                       y={startTodayBalance}
-                      stroke="#2dd4bf"
+                      stroke="#69f6b8"
                       strokeDasharray="5 4"
                       strokeOpacity={0.45}
                     />
@@ -330,14 +331,13 @@ export function DelayPenalty() {
 
           {/* Exchange rate disclaimer */}
           {currency !== 'EUR' && (
-            <p className="text-center text-xs text-gray-500 dark:text-gray-400">
+            <p className="text-center text-xs text-on-surface-variant/60">
               Exchange rates are approximate and for illustrative purposes only.
             </p>
           )}
 
         </div>
       </main>
-      <Footer />
     </div>
   );
 }

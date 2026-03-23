@@ -21,7 +21,7 @@ export interface GrowthChartProps {
 }
 
 // ---------------------------------------------------------------------------
-// Custom tooltip
+// Custom tooltip — glass-panel style
 // ---------------------------------------------------------------------------
 
 interface TooltipContentProps {
@@ -36,29 +36,29 @@ function CustomTooltip({ active, payload, currency }: TooltipContentProps) {
   const row = payload[0].payload as YearlyBreakdown;
 
   return (
-    <div className="rounded-xl border border-gray-200 bg-white/95 px-4 py-3 shadow-xl backdrop-blur-sm dark:border-gray-700 dark:bg-gray-900/95">
-      <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400">
+    <div className="glass-panel rounded-xl border border-white/5 px-4 py-3 shadow-2xl">
+      <p className="mb-2 text-[10px] font-bold uppercase tracking-wide text-on-surface-variant">
         Year {row.year}
       </p>
       <div className="flex flex-col gap-1.5">
         <TooltipRow
           label="Total Balance"
           value={formatCurrency(row.balance, currency)}
-          className="text-gray-900 dark:text-gray-100"
+          className="text-on-surface"
           bold
         />
-        <div className="my-1 border-t border-gray-200 dark:border-gray-700" />
+        <div className="my-1 border-t border-white/10" />
         <TooltipRow
           label="Contributed"
           value={formatCurrency(row.totalContributed, currency)}
-          swatch="#2dd4bf"
-          className="text-teal-700 dark:text-teal-300"
+          swatch="#69f6b8"
+          className="text-primary"
         />
         <TooltipRow
           label="Interest Earned"
           value={formatCurrency(row.totalInterest, currency)}
-          swatch="#34d399"
-          className="text-emerald-700 dark:text-emerald-400"
+          swatch="#3adffa"
+          className="text-secondary"
         />
       </div>
     </div>
@@ -76,7 +76,7 @@ interface TooltipRowProps {
 function TooltipRow({ label, value, className = '', swatch, bold }: TooltipRowProps) {
   return (
     <div className="flex items-center justify-between gap-6">
-      <span className="flex items-center gap-1.5 text-xs text-gray-500 dark:text-gray-400">
+      <span className="flex items-center gap-1.5 text-xs text-on-surface-variant">
         {swatch && (
           <span
             className="inline-block h-2 w-2 rounded-full"
@@ -85,7 +85,9 @@ function TooltipRow({ label, value, className = '', swatch, bold }: TooltipRowPr
         )}
         {label}
       </span>
-      <span className={`tabular-nums text-sm ${bold ? 'font-semibold' : 'font-medium'} ${className}`}>
+      <span
+        className={`tabular-nums text-sm ${bold ? 'font-semibold' : 'font-medium'} ${className}`}
+      >
         {value}
       </span>
     </div>
@@ -99,8 +101,8 @@ function TooltipRow({ label, value, className = '', swatch, bold }: TooltipRowPr
 function ChartLegend() {
   return (
     <div className="flex items-center gap-5">
-      <LegendItem color="#2dd4bf" label="Contributed" />
-      <LegendItem color="#34d399" label="Interest Earned" />
+      <LegendItem color="#69f6b8" label="Contributions" />
+      <LegendItem color="#3adffa" label="Compound Interest" />
     </div>
   );
 }
@@ -113,8 +115,8 @@ interface LegendItemProps {
 function LegendItem({ color, label }: LegendItemProps) {
   return (
     <div className="flex items-center gap-1.5">
-      <span className="inline-block h-2.5 w-2.5 rounded-sm" style={{ backgroundColor: color }} />
-      <span className="text-xs text-gray-500 dark:text-gray-400">{label}</span>
+      <span className="inline-block h-2 w-2 rounded-full" style={{ backgroundColor: color }} />
+      <span className="text-xs font-bold text-on-surface-variant">{label}</span>
     </div>
   );
 }
@@ -129,36 +131,47 @@ export function GrowthChart({ data }: GrowthChartProps) {
 
   if (data.length === 0) {
     return (
-      <div className="flex h-[400px] items-center justify-center rounded-2xl border border-gray-200 bg-white dark:border-gray-800 dark:bg-gray-900">
-        <p className="text-sm text-gray-400 dark:text-gray-600">No data to display.</p>
+      <div className="flex h-[400px] items-center justify-center rounded-xl bg-surface-container-high">
+        <p className="text-sm text-on-surface-variant">No data to display.</p>
       </div>
     );
   }
 
+  const finalBalance = data[data.length - 1].balance;
+
   return (
-    <div className="rounded-2xl border border-gray-200 bg-white p-6 dark:border-gray-800 dark:bg-gray-900">
+    <div className="overflow-hidden rounded-xl bg-surface-container-high">
       {/* Header */}
-      <div className="mb-6 flex items-start justify-between">
-        <div>
-          <h2 className="text-base font-semibold text-gray-900 dark:text-gray-100">Portfolio Growth</h2>
-          <p className="mt-0.5 text-sm text-gray-500 dark:text-gray-400">
-            Contributions vs. interest earned over time
-          </p>
+      <div className="px-6 pt-6 pb-0">
+        <div className="mb-6 flex items-start justify-between">
+          <div>
+            <h2 className="flex items-center gap-2 font-headline text-sm font-bold text-primary">
+              <span className="material-symbols-outlined text-base leading-none">auto_graph</span>
+              EXPONENTIAL PROJECTION
+            </h2>
+            <p className="mt-1 font-headline text-3xl font-extrabold tracking-tighter text-on-surface tabular-nums">
+              {formatCurrency(finalBalance, currency)}
+            </p>
+          </div>
+          <ChartLegend />
         </div>
-        <ChartLegend />
       </div>
 
       {/* Chart */}
-      <ResponsiveContainer width="100%" height={400} aria-label="Stacked area chart showing portfolio contributions and interest earned over time">
+      <ResponsiveContainer
+        width="100%"
+        height={360}
+        aria-label="Stacked area chart showing portfolio contributions and interest earned over time"
+      >
         <AreaChart data={data} margin={{ top: 4, right: 4, left: 8, bottom: 0 }}>
           <defs>
             <linearGradient id="gradContributed" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="5%" stopColor="#14b8a6" stopOpacity={0.5} />
-              <stop offset="95%" stopColor="#14b8a6" stopOpacity={0.15} />
+              <stop offset="5%" stopColor="#69f6b8" stopOpacity={0.35} />
+              <stop offset="95%" stopColor="#69f6b8" stopOpacity={0.05} />
             </linearGradient>
             <linearGradient id="gradInterest" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="5%" stopColor="#34d399" stopOpacity={0.55} />
-              <stop offset="95%" stopColor="#34d399" stopOpacity={0.1} />
+              <stop offset="5%" stopColor="#3adffa" stopOpacity={0.4} />
+              <stop offset="95%" stopColor="#3adffa" stopOpacity={0.05} />
             </linearGradient>
           </defs>
 
@@ -193,11 +206,11 @@ export function GrowthChart({ data }: GrowthChartProps) {
             dataKey="totalContributed"
             name="Contributed"
             stackId="growth"
-            stroke="#2dd4bf"
+            stroke="#69f6b8"
             strokeWidth={2}
             fill="url(#gradContributed)"
             dot={false}
-            activeDot={{ r: 4, fill: '#2dd4bf', stroke: '#0f172a', strokeWidth: 2 }}
+            activeDot={{ r: 4, fill: '#69f6b8', stroke: '#060e20', strokeWidth: 2 }}
             isAnimationActive
             animationDuration={1200}
             animationEasing="ease-out"
@@ -208,11 +221,11 @@ export function GrowthChart({ data }: GrowthChartProps) {
             dataKey="totalInterest"
             name="Interest Earned"
             stackId="growth"
-            stroke="#34d399"
+            stroke="#3adffa"
             strokeWidth={2}
             fill="url(#gradInterest)"
             dot={false}
-            activeDot={{ r: 4, fill: '#34d399', stroke: '#0f172a', strokeWidth: 2 }}
+            activeDot={{ r: 4, fill: '#3adffa', stroke: '#060e20', strokeWidth: 2 }}
             isAnimationActive
             animationDuration={1400}
             animationEasing="ease-out"
