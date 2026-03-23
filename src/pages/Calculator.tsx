@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import { NavBar } from '../components/NavBar';
+import { Footer } from '../components/Footer';
 import { InvestmentForm, type InvestmentInputs } from '../components/InvestmentForm';
 import { GrowthChart } from '../components/GrowthChart';
 import { SummaryStats } from '../components/SummaryStats';
@@ -98,7 +99,7 @@ export function Calculator() {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50 text-gray-900 dark:bg-gray-950 dark:text-gray-100">
+    <div className="flex min-h-screen flex-col bg-gray-50 text-gray-900 dark:bg-gray-950 dark:text-gray-100">
       <NavBar />
 
       <div className="px-4 py-10 sm:px-6 lg:px-8">
@@ -161,6 +162,7 @@ export function Calculator() {
           )}
         </main>
       </div>
+      <Footer />
     </div>
   );
 }

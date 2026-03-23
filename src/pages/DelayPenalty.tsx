@@ -12,6 +12,7 @@ import {
   ResponsiveContainer,
 } from 'recharts';
 import { NavBar } from '../components/NavBar';
+import { Footer } from '../components/Footer';
 import { InvestmentForm, type InvestmentInputs } from '../components/InvestmentForm';
 import { delayPenalty } from '../utils/compoundInterest';
 import { formatCurrency, formatCurrencyCompact } from '../utils/formatCurrency';
@@ -199,7 +200,7 @@ export function DelayPenalty() {
   const animated5yrCost   = useCountUp(penalty5yr.costOfDelay);
 
   return (
-    <div className="min-h-screen bg-gray-50 text-gray-900 dark:bg-gray-950 dark:text-gray-100">
+    <div className="flex min-h-screen flex-col bg-gray-50 text-gray-900 dark:bg-gray-950 dark:text-gray-100">
       <NavBar />
 
       <main className="px-4 py-10 sm:px-6 lg:px-8">
@@ -336,6 +337,7 @@ export function DelayPenalty() {
 
         </div>
       </main>
+      <Footer />
     </div>
   );
 }
