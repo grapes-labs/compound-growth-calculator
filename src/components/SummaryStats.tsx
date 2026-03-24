@@ -37,7 +37,7 @@ function StatCard({ def, row }: StatCardProps) {
   const animated = useCountUp(target);
 
   return (
-    <div className="flex flex-col justify-between rounded-xl bg-surface-container-high p-8">
+    <div className="flex flex-col justify-between rounded-xl bg-surface-container-high p-4 sm:p-8">
       {/* Top row: icon + badge */}
       <div className="flex items-start justify-between">
         <span className={`material-symbols-outlined text-2xl leading-none ${def.iconClass}`}>
@@ -49,7 +49,7 @@ function StatCard({ def, row }: StatCardProps) {
       </div>
 
       {/* Metric */}
-      <div className="mt-8">
+      <div className="mt-4 sm:mt-8">
         <p className="text-xs font-bold uppercase tracking-widest text-on-surface-variant">
           {def.label}
         </p>
@@ -126,12 +126,12 @@ export function SummaryStats({ data }: SummaryStatsProps) {
         {CARDS.map((def) => (
           <div
             key={def.label}
-            className="rounded-xl bg-surface-container-high p-8"
+            className="rounded-xl bg-surface-container-high p-4 sm:p-8"
           >
             <span className={`material-symbols-outlined text-2xl leading-none ${def.iconClass}`}>
               {def.icon}
             </span>
-            <p className="mt-6 text-xs font-bold uppercase tracking-widest text-on-surface-variant">
+            <p className="mt-4 sm:mt-6 text-xs font-bold uppercase tracking-widest text-on-surface-variant">
               {def.label}
             </p>
             <p className="mt-1 font-headline text-3xl font-extrabold text-on-surface-variant/40">

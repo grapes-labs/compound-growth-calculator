@@ -158,7 +158,7 @@ function SliderField({ config, value, currency, onChange }: SliderFieldProps) {
 
       {/* Min / number input / max row */}
       <div className="flex items-center justify-between gap-2">
-        <span className="tabular-nums text-xs text-on-surface-variant/70">
+        <span className="tabular-nums text-xs text-on-surface-variant/80">
           {format(min, currency)}
         </span>
 
@@ -181,7 +181,7 @@ function SliderField({ config, value, currency, onChange }: SliderFieldProps) {
           "
         />
 
-        <span className="tabular-nums text-xs text-on-surface-variant/70">
+        <span className="tabular-nums text-xs text-on-surface-variant/80">
           {format(max, currency)}
         </span>
       </div>
@@ -201,7 +201,7 @@ export function InvestmentForm({ values, onChange }: InvestmentFormProps) {
   }
 
   return (
-    <div className="rounded-xl bg-surface-container p-8">
+    <div className="rounded-xl bg-surface-container p-4 sm:p-8">
       <h2 className="mb-6 text-xs font-semibold uppercase tracking-wider text-on-surface-variant">
         Investment Parameters
       </h2>
