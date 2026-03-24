@@ -37,30 +37,30 @@ function StatCard({ def, row }: StatCardProps) {
   const animated = useCountUp(target);
 
   return (
-    <div className="flex flex-col justify-between rounded-xl bg-surface-container-high p-4 sm:p-8">
+    <div className="flex flex-col overflow-hidden rounded-xl bg-surface-container-high p-4 sm:p-5 min-w-0">
       {/* Top row: icon + badge */}
-      <div className="flex items-start justify-between">
-        <span className={`material-symbols-outlined text-2xl leading-none ${def.iconClass}`}>
+      <div className="flex items-center justify-between gap-2">
+        <span className={`material-symbols-outlined text-2xl leading-none shrink-0 ${def.iconClass}`}>
           {def.icon}
         </span>
-        <span className={`rounded px-2 py-1 text-[10px] font-black ${def.badgeClass}`}>
+        <span className={`rounded px-2 py-1 text-[10px] font-black whitespace-nowrap ${def.badgeClass}`}>
           {def.getBadge(row)}
         </span>
       </div>
 
-      {/* Metric */}
-      <div className="mt-4 sm:mt-8">
-        <p className="text-xs font-bold uppercase tracking-widest text-on-surface-variant">
-          {def.label}
-        </p>
-        <p
-          aria-live="polite"
-          aria-atomic="true"
-          className={`mt-1 font-headline text-3xl font-extrabold tabular-nums ${def.valueClass}`}
-        >
-          {def.format(animated)}
-        </p>
-      </div>
+      {/* Label — flex-1 so all value numbers sit at the same vertical position */}
+      <p className="mt-3 sm:mt-5 flex-1 text-xs font-bold uppercase tracking-widest text-on-surface-variant">
+        {def.label}
+      </p>
+
+      {/* Value — whitespace-nowrap prevents the currency symbol from wrapping to a new line */}
+      <p
+        aria-live="polite"
+        aria-atomic="true"
+        className={`mt-1 font-headline text-xl sm:text-2xl font-extrabold tabular-nums leading-tight whitespace-nowrap overflow-hidden min-w-0 ${def.valueClass}`}
+      >
+        {def.format(animated)}
+      </p>
     </div>
   );
 }
@@ -126,15 +126,15 @@ export function SummaryStats({ data }: SummaryStatsProps) {
         {CARDS.map((def) => (
           <div
             key={def.label}
-            className="rounded-xl bg-surface-container-high p-4 sm:p-8"
+            className="overflow-hidden rounded-xl bg-surface-container-high p-4 sm:p-5 min-w-0"
           >
             <span className={`material-symbols-outlined text-2xl leading-none ${def.iconClass}`}>
               {def.icon}
             </span>
-            <p className="mt-4 sm:mt-6 text-xs font-bold uppercase tracking-widest text-on-surface-variant">
+            <p className="mt-3 sm:mt-5 text-xs font-bold uppercase tracking-widest text-on-surface-variant">
               {def.label}
             </p>
-            <p className="mt-1 font-headline text-3xl font-extrabold text-on-surface-variant/40">
+            <p className="mt-1 font-headline text-xl sm:text-2xl font-extrabold text-on-surface-variant/40">
               —
             </p>
           </div>
