@@ -203,7 +203,7 @@ export function DelayPenalty() {
     <div className="min-h-screen bg-background text-on-surface">
       <NavBar />
 
-      <main className="px-4 py-10 sm:px-6 lg:px-8">
+      <main id="main-content" tabIndex={-1} className="px-4 py-10 sm:px-6 lg:px-8 outline-none">
         <div className="mx-auto max-w-screen-xl space-y-8">
 
           {/* Page header */}
@@ -332,7 +332,7 @@ export function DelayPenalty() {
 
           {/* Exchange rate disclaimer */}
           {currency !== 'EUR' && (
-            <p className="text-center text-xs text-on-surface-variant/60">
+            <p className="text-center text-xs text-on-surface-variant/80">
               Exchange rates are approximate and for illustrative purposes only.
             </p>
           )}

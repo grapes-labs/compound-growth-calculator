@@ -117,7 +117,7 @@ export function Calculator() {
           </p>
         </header>
 
-        <main className="mx-auto max-w-screen-xl space-y-6">
+        <main id="main-content" tabIndex={-1} className="mx-auto max-w-screen-xl space-y-6 outline-none">
           {/* Summary row */}
           <SummaryStats data={breakdown} />
 
@@ -148,7 +148,7 @@ export function Calculator() {
             <section className="space-y-6" aria-label="Scenario Comparison">
               <div className="flex items-center gap-3">
                 <div className="h-px flex-1 bg-outline-variant/40" />
-                <span className="text-xs font-medium uppercase tracking-widest text-on-surface-variant/60">
+                <span className="text-xs font-medium uppercase tracking-widest text-on-surface-variant/80">
                   Scenario Comparison
                 </span>
                 <div className="h-px flex-1 bg-outline-variant/40" />
@@ -161,7 +161,7 @@ export function Calculator() {
 
           {/* Exchange rate disclaimer */}
           {currency !== 'EUR' && (
-            <p className="text-center text-xs text-on-surface-variant/60">
+            <p className="text-center text-xs text-on-surface-variant/80">
               Exchange rates are approximate and for illustrative purposes only.
             </p>
           )}

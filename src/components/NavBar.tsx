@@ -15,6 +15,13 @@ export function NavBar() {
   const { currency, setCurrency } = useCurrency();
 
   return (
+    <>
+    <a
+      href="#main-content"
+      className="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:left-4 focus:top-4 focus:rounded-lg focus:bg-primary focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-on-primary"
+    >
+      Skip to main content
+    </a>
     <nav
       aria-label="Main navigation"
       className="border-b border-outline-variant/40 bg-background"
@@ -84,5 +91,6 @@ export function NavBar() {
 
       </div>
     </nav>
+    </>
   );
 }

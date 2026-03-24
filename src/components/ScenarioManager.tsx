@@ -30,6 +30,7 @@ function ScenarioItem({ scenario, currency, onDelete }: ScenarioItemProps) {
   return (
     <div className="flex items-center gap-3 rounded-lg border border-outline-variant/30 bg-surface-container-high px-3 py-2.5">
       <span
+        aria-hidden="true"
         className="h-2.5 w-2.5 shrink-0 rounded-full"
         style={{ backgroundColor: scenario.color }}
       />
@@ -99,10 +100,14 @@ export function ScenarioManager({
             Compare up to {SCENARIO_COLORS.length} configurations
           </p>
         </div>
-        <div className="flex gap-1.5">
+        <div
+          className="flex gap-1.5"
+          aria-label={`${scenarios.length} of ${SCENARIO_COLORS.length} scenario slots used`}
+        >
           {Array.from({ length: SCENARIO_COLORS.length }).map((_, i) => (
             <span
               key={i}
+              aria-hidden="true"
               className={
                 i < scenarios.length
                   ? 'h-2 w-2 rounded-full'

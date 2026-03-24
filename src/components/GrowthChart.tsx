@@ -79,6 +79,7 @@ function TooltipRow({ label, value, className = '', swatch, bold }: TooltipRowPr
       <span className="flex items-center gap-1.5 text-xs text-on-surface-variant">
         {swatch && (
           <span
+            aria-hidden="true"
             className="inline-block h-2 w-2 rounded-full"
             style={{ backgroundColor: swatch }}
           />
@@ -115,7 +116,7 @@ interface LegendItemProps {
 function LegendItem({ color, label }: LegendItemProps) {
   return (
     <div className="flex items-center gap-1.5">
-      <span className="inline-block h-2 w-2 rounded-full" style={{ backgroundColor: color }} />
+      <span aria-hidden="true" className="inline-block h-2 w-2 rounded-full" style={{ backgroundColor: color }} />
       <span className="text-xs font-bold text-on-surface-variant">{label}</span>
     </div>
   );
@@ -143,7 +144,7 @@ export function GrowthChart({ data }: GrowthChartProps) {
     <div className="overflow-hidden rounded-xl bg-surface-container-high">
       {/* Header */}
       <div className="px-6 pt-6 pb-0">
-        <div className="mb-6 flex items-start justify-between">
+        <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
           <div>
             <h2 className="flex items-center gap-2 font-headline text-sm font-bold text-primary">
               <span className="material-symbols-outlined text-base leading-none">auto_graph</span>

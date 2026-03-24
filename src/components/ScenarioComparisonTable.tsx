@@ -142,6 +142,7 @@ export function ScenarioComparisonTable({ scenarios }: ScenarioComparisonTablePr
                 <th key={scenario.id} scope="col" className="pb-3 text-right text-xs font-medium">
                   <span className="flex items-center justify-end gap-1.5">
                     <span
+                      aria-hidden="true"
                       className="inline-block h-2 w-2 rounded-full"
                       style={{ backgroundColor: scenario.color }}
                     />
@@ -215,7 +216,7 @@ function TableRow({ row, computed, currency }: TableRowProps) {
               {row.format(value, currency)}
             </span>
             {isBest && (
-              <span className="ml-1.5 text-xs text-primary" aria-label="best">
+              <span className="ml-1.5 text-xs text-primary" aria-label="best performing scenario">
                 ↑
               </span>
             )}

@@ -95,6 +95,7 @@ function ComparisonTooltip({
             <div key={s.id} className="flex items-center justify-between gap-8">
               <span className="flex items-center gap-1.5 text-xs text-on-surface-variant">
                 <span
+                  aria-hidden="true"
                   className="inline-block h-2 w-2 rounded-full"
                   style={{ backgroundColor: s.color }}
                 />
@@ -121,6 +122,7 @@ function ChartLegend({ scenarios }: { scenarios: Scenario[] }) {
       {scenarios.map((s) => (
         <div key={s.id} className="flex items-center gap-1.5">
           <span
+            aria-hidden="true"
             className="inline-block h-0.5 w-4 rounded-full"
             style={{ backgroundColor: s.color }}
           />

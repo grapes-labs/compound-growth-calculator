@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 import { type YearlyBreakdown } from '../utils/compoundInterest';
-import { formatCurrency } from '../utils/formatCurrency';
+import { formatCurrency, formatCurrencyCompact } from '../utils/formatCurrency';
 import { useCurrency } from '../contexts/CurrencyContext';
 
 // ---------------------------------------------------------------------------
@@ -44,14 +44,11 @@ export function WealthMilestone({ data, initialInvestment }: WealthMilestoneProp
 
   if (data.length === 0) return null;
 
-  const milestoneLabel =
-    milestone >= 1_000_000
-      ? `$${milestone / 1_000_000}M`
-      : `$${milestone / 1_000}k`;
+  const milestoneLabel = formatCurrencyCompact(milestone, currency);
 
   return (
-    <section className="rounded-xl bg-surface-container-low p-8">
-      <div className="mb-6 flex flex-col justify-between gap-4 md:flex-row md:items-center">
+    <section className="rounded-xl bg-surface-container-low p-4 sm:p-8">
+      <div className="mb-4 sm:mb-6 flex flex-col justify-between gap-4 md:flex-row md:items-center">
         <div>
           <h4 className="font-headline text-lg font-bold text-on-surface">Wealth Milestone</h4>
           <p className="text-sm text-on-surface-variant">
@@ -67,7 +64,14 @@ export function WealthMilestone({ data, initialInvestment }: WealthMilestoneProp
       </div>
 
       {/* Progress bar */}
-      <div className="h-4 w-full overflow-hidden rounded-full bg-surface-container-lowest">
+      <div
+        role="progressbar"
+        aria-valuenow={Math.round(pct)}
+        aria-valuemin={0}
+        aria-valuemax={100}
+        aria-label={`Wealth milestone progress: ${Math.round(pct)}% toward ${milestoneLabel}`}
+        className="h-4 w-full overflow-hidden rounded-full bg-surface-container-lowest"
+      >
         <div
           className="h-full rounded-full bg-gradient-to-r from-primary to-secondary shadow-[0_0_20px_rgba(105,246,184,0.3)] transition-all duration-700"
           style={{ width: `${pct}%` }}
