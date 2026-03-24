@@ -48,19 +48,19 @@ function StatCard({ def, row }: StatCardProps) {
         </span>
       </div>
 
-      {/* Metric */}
-      <div className="mt-3 sm:mt-5 min-w-0">
-        <p className="text-xs font-bold uppercase tracking-widest text-on-surface-variant">
-          {def.label}
-        </p>
-        <p
-          aria-live="polite"
-          aria-atomic="true"
-          className={`mt-1 font-headline text-xl sm:text-2xl font-extrabold tabular-nums leading-tight break-words min-w-0 ${def.valueClass}`}
-        >
-          {def.format(animated)}
-        </p>
-      </div>
+      {/* Label — flex-1 so all value numbers sit at the same vertical position */}
+      <p className="mt-3 sm:mt-5 flex-1 text-xs font-bold uppercase tracking-widest text-on-surface-variant">
+        {def.label}
+      </p>
+
+      {/* Value — whitespace-nowrap prevents the currency symbol from wrapping to a new line */}
+      <p
+        aria-live="polite"
+        aria-atomic="true"
+        className={`mt-1 font-headline text-xl sm:text-2xl font-extrabold tabular-nums leading-tight whitespace-nowrap overflow-hidden min-w-0 ${def.valueClass}`}
+      >
+        {def.format(animated)}
+      </p>
     </div>
   );
 }
