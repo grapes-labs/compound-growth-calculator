@@ -16,6 +16,13 @@ export interface ScenarioManagerProps {
   fileError: string | null;
 }
 
+function nextDefaultName(scenarios: Scenario[]): string {
+  const taken = new Set(scenarios.map((s) => s.name));
+  let n = 1;
+  while (taken.has(`Scenario ${n}`)) n += 1;
+  return `Scenario ${n}`;
+}
+
 // ---------------------------------------------------------------------------
 // ScenarioItem sub-component
 // ---------------------------------------------------------------------------
@@ -45,9 +52,11 @@ function ScenarioItem({ scenario, currency, onDelete }: ScenarioItemProps) {
       <button
         onClick={() => onDelete(scenario.id)}
         aria-label={`Remove ${scenario.name}`}
-        className="shrink-0 rounded-md p-1 text-on-surface-variant/60 transition-colors hover:bg-error/10 hover:text-error focus:outline-none focus:ring-1 focus:ring-primary"
+        title={`Remove ${scenario.name}`}
+        className="-mr-1 flex h-9 w-9 shrink-0 items-center justify-center rounded-md text-on-surface-variant transition-colors hover:bg-error/10 hover:text-error focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
       >
         <svg
+          aria-hidden="true"
           className="h-3.5 w-3.5"
           viewBox="0 0 14 14"
           fill="none"
@@ -74,16 +83,18 @@ export function ScenarioManager({
   onImport,
   fileError,
 }: ScenarioManagerProps) {
-  const [name, setName] = useState(`Scenario ${scenarios.length + 1}`);
+  // null = user hasn't typed a name; suggest the next unused "Scenario N".
+  const [customName, setCustomName] = useState<string | null>(null);
   const { currency } = useCurrency();
 
+  const name = customName ?? nextDefaultName(scenarios);
   const atLimit = scenarios.length >= SCENARIO_COLORS.length;
   const canSave = name.trim().length > 0 && !atLimit;
 
   function handleSave() {
     if (!canSave) return;
     onSave(name.trim());
-    setName(`Scenario ${scenarios.length + 2}`);
+    setCustomName(null);
   }
 
   function handleKeyDown(e: React.KeyboardEvent<HTMLInputElement>) {
@@ -200,7 +211,7 @@ export function ScenarioManager({
           <input
             type="text"
             value={name}
-            onChange={(e) => setName(e.target.value)}
+            onChange={(e) => setCustomName(e.target.value)}
             onKeyDown={handleKeyDown}
             placeholder="Scenario name…"
             aria-label="Scenario name"

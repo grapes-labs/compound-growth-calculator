@@ -17,8 +17,9 @@ import { InvestmentForm, type InvestmentInputs } from '../components/InvestmentF
 import { delayPenalty } from '../utils/compoundInterest';
 import { formatCurrency, formatCurrencyCompact } from '../utils/formatCurrency';
 import { formatPercent } from '../utils/format';
-import { toEur } from '../utils/exchangeRates';
 import { useCountUp } from '../hooks/useCountUp';
+import { useDocumentTitle } from '../hooks/useDocumentTitle';
+import { Assumptions } from '../components/Assumptions';
 import { useChartColors } from '../contexts/ThemeContext';
 import { useCurrency } from '../contexts/CurrencyContext';
 
@@ -34,11 +35,14 @@ const DEFAULT_INPUTS: InvestmentInputs = {
 };
 
 const DELAY_SCENARIOS = [
-  { delay: 0,  label: 'Start Today',    color: '#69f6b8' },
-  { delay: 2,  label: 'Wait 2 Years',   color: '#fbbf24' },
-  { delay: 5,  label: 'Wait 5 Years',   color: '#f97316' },
-  { delay: 10, label: 'Wait 10 Years',  color: '#fb7185' },
+  { delay: 0,  label: 'Start now',     short: 'Now',     color: '#c4a1ff' },
+  { delay: 2,  label: 'Wait 2 years',  short: '+2 yrs',  color: '#fbbf24' },
+  { delay: 5,  label: 'Wait 5 years',  short: '+5 yrs',  color: '#f97316' },
+  { delay: 10, label: 'Wait 10 years', short: '+10 yrs', color: '#fb7185' },
 ] as const;
+
+/** Horizon must exceed the longest delay, otherwise "wait 10 years" is meaningless. */
+const MIN_HORIZON = 11;
 
 const IMPACT_SCENARIOS = [
   {
@@ -67,6 +71,7 @@ const IMPACT_SCENARIOS = [
 
 interface ChartPoint {
   label: string;
+  short: string;
   delay: number;
   balance: number;
   costOfDelay: number;
@@ -171,23 +176,26 @@ export function DelayPenalty() {
   const colors = useChartColors();
   const { currency } = useCurrency();
 
+  useDocumentTitle('Cost of Waiting to Invest — Compound Growth');
+
   const penalties = useMemo<PenaltyResult[]>(
     () =>
       DELAY_SCENARIOS.map(({ delay }) => ({
         delay,
         ...delayPenalty(
-          toEur(inputs.initialInvestment, currency),
-          toEur(inputs.monthlyContribution, currency),
+          inputs.initialInvestment,
+          inputs.monthlyContribution,
           inputs.annualReturnRate / 100,
           inputs.horizonYears,
           delay,
         ),
       })),
-    [inputs, currency],
+    [inputs],
   );
 
-  const chartData: ChartPoint[] = DELAY_SCENARIOS.map(({ delay, label, color }, i) => ({
+  const chartData: ChartPoint[] = DELAY_SCENARIOS.map(({ delay, label, short, color }, i) => ({
     label,
+    short,
     delay,
     color,
     balance:        penalties[i].balanceIfDelayed,
@@ -240,7 +248,7 @@ export function DelayPenalty() {
           {/* Form + chart */}
           <div className="flex flex-col gap-6 lg:flex-row">
             <div className="w-full lg:w-1/3">
-              <InvestmentForm values={inputs} onChange={setInputs} />
+              <InvestmentForm values={inputs} onChange={setInputs} horizonMin={MIN_HORIZON} />
             </div>
 
             <div className="w-full lg:w-2/3">
@@ -268,9 +276,10 @@ export function DelayPenalty() {
                     <CartesianGrid strokeDasharray="3 3" stroke={colors.grid} vertical={false} />
 
                     <XAxis
-                      dataKey="label"
+                      dataKey="short"
+                      interval={0}
                       stroke={colors.axis}
-                      tick={{ fill: colors.tick, fontSize: 12 }}
+                      tick={{ fill: colors.tick, fontSize: 11 }}
                       tickLine={false}
                       axisLine={{ stroke: colors.grid }}
                     />
@@ -291,7 +300,7 @@ export function DelayPenalty() {
 
                     <ReferenceLine
                       y={startTodayBalance}
-                      stroke="#69f6b8"
+                      stroke="#c4a1ff"
                       strokeDasharray="5 4"
                       strokeOpacity={0.45}
                     />
@@ -330,12 +339,7 @@ export function DelayPenalty() {
             })}
           </div>
 
-          {/* Exchange rate disclaimer */}
-          {currency !== 'EUR' && (
-            <p className="text-center text-xs text-on-surface-variant/80">
-              Exchange rates are approximate and for illustrative purposes only.
-            </p>
-          )}
+          <Assumptions showExchangeNote={currency !== 'EUR'} />
 
         </div>
       </main>

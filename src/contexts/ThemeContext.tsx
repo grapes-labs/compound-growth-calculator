@@ -10,8 +10,8 @@ interface ThemeContextValue {
 export function useChartColors() {
   const { theme } = useTheme();
   return theme === 'dark'
-    ? { grid: '#40485d', axis: '#40485d', tick: '#a3aac4' }
-    : { grid: '#b0bbd0', axis: '#b0bbd0', tick: '#6b7280' };
+    ? { grid: '#3a2b55', axis: '#3a2b55', tick: '#b6a8d0' }
+    : { grid: '#d6c8ee', axis: '#d6c8ee', tick: '#5b4a78' };
 }
 
 const ThemeContext = createContext<ThemeContextValue | null>(null);

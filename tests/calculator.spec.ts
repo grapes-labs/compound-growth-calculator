@@ -25,7 +25,7 @@ test.describe('Calculator page', () => {
 
     await expect(page.getByText('€130,000')).toBeVisible();   // Total Contributed
     await expect(page.getByText('€170,851')).toBeVisible();   // Interest Earned
-    await expect(page.getByText('1.31×')).toBeVisible();       // Return Multiple
+    await expect(page.getByText('2.31×')).toBeVisible();       // Return Multiple
   });
 
   test('summary stats react to input changes', async ({ page }) => {
@@ -39,7 +39,7 @@ test.describe('Calculator page', () => {
     await expect(page.getByText('€433,663')).toBeVisible();  // Final Balance
     await expect(page.getByText('€155,000')).toBeVisible();  // Total Contributed
     await expect(page.getByText('€278,663')).toBeVisible();  // Interest Earned
-    await expect(page.getByText('1.80×')).toBeVisible();      // Return Multiple
+    await expect(page.getByText('2.80×')).toBeVisible();      // Return Multiple
   });
 
   test('Portfolio Growth chart renders with both legend items', async ({ page }) => {

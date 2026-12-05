@@ -1,4 +1,4 @@
-import { NavLink } from 'react-router-dom';
+import { Link, NavLink } from 'react-router-dom';
 import { useCurrency, CURRENCIES, type CurrencyCode } from '../contexts/CurrencyContext';
 
 const LINKS = [
@@ -31,10 +31,17 @@ export function NavBar() {
         {/* Primary row */}
         <div className="flex items-center gap-4 sm:gap-8">
           {/* Brand */}
-          <span className="shrink-0 py-3 font-headline text-sm font-bold tracking-tight text-primary sm:py-4">
-            Compound{' '}
-            <span className="text-on-surface">Growth</span>
-          </span>
+          <Link
+            to="/"
+            aria-label="Compound Growth home"
+            className="flex shrink-0 items-center gap-2 rounded py-3 font-headline text-sm font-bold tracking-tight text-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-primary sm:py-4"
+          >
+            <img src="/favicon.svg" alt="" aria-hidden="true" width={24} height={24} className="h-6 w-6" />
+            <span>
+              Compound{' '}
+              <span className="text-on-surface">Growth</span>
+            </span>
+          </Link>
 
           {/* Desktop nav links */}
           <div className="hidden items-stretch gap-1 sm:flex">

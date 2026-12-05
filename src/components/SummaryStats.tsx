@@ -40,7 +40,7 @@ function StatCard({ def, row }: StatCardProps) {
     <div className="flex flex-col overflow-hidden rounded-xl bg-surface-container-high p-4 sm:p-5 min-w-0">
       {/* Top row: icon + badge */}
       <div className="flex items-center justify-between gap-2">
-        <span className={`material-symbols-outlined text-2xl leading-none shrink-0 ${def.iconClass}`}>
+        <span aria-hidden="true" className={`material-symbols-outlined text-2xl leading-none shrink-0 ${def.iconClass}`}>
           {def.icon}
         </span>
         <span className={`rounded px-2 py-1 text-[10px] font-black whitespace-nowrap ${def.badgeClass}`}>
@@ -55,11 +55,14 @@ function StatCard({ def, row }: StatCardProps) {
 
       {/* Value — whitespace-nowrap prevents the currency symbol from wrapping to a new line */}
       <p
-        aria-live="polite"
-        aria-atomic="true"
+        aria-hidden="true"
         className={`mt-1 font-headline text-xl sm:text-2xl font-extrabold tabular-nums leading-tight whitespace-nowrap overflow-hidden min-w-0 ${def.valueClass}`}
       >
         {def.format(animated)}
+      </p>
+      {/* Screen readers get the final value once, not every animation frame */}
+      <p className="sr-only" aria-live="polite" aria-atomic="true">
+        {def.label}: {def.format(target)}
       </p>
     </div>
   );
@@ -79,7 +82,7 @@ export function SummaryStats({ data }: SummaryStatsProps) {
       iconClass: 'text-primary',
       badgeClass: 'bg-primary/10 text-primary',
       valueClass: 'text-on-surface',
-      getBadge: () => 'FINAL',
+      getBadge: (row) => `IN ${row.year} YR${row.year === 1 ? '' : 'S'}`,
       getValue: (row) => row.balance,
       format: (v) => formatCurrency(v, currency),
     },
@@ -103,7 +106,8 @@ export function SummaryStats({ data }: SummaryStatsProps) {
       iconClass: 'text-tertiary',
       badgeClass: 'bg-tertiary/10 text-tertiary',
       valueClass: 'text-on-surface',
-      getBadge: () => 'CORE',
+      getBadge: (row) =>
+        row.balance > 0 ? `${Math.round((row.totalContributed / row.balance) * 100)}% OF TOTAL` : '—',
       getValue: (row) => row.totalContributed,
       format: (v) => formatCurrency(v, currency),
     },
@@ -113,9 +117,10 @@ export function SummaryStats({ data }: SummaryStatsProps) {
       iconClass: 'text-primary-dim',
       badgeClass: 'bg-primary/10 text-primary',
       valueClass: 'text-primary',
-      getBadge: () => 'MULT',
+      // Final balance ÷ money put in: every 1 deposited becomes X
+      getBadge: () => 'VS. DEPOSITS',
       getValue: (row) =>
-        row.totalContributed > 0 ? row.totalInterest / row.totalContributed : 0,
+        row.totalContributed > 0 ? row.balance / row.totalContributed : 0,
       format: formatMultiple,
     },
   ];
@@ -128,7 +133,7 @@ export function SummaryStats({ data }: SummaryStatsProps) {
             key={def.label}
             className="overflow-hidden rounded-xl bg-surface-container-high p-4 sm:p-5 min-w-0"
           >
-            <span className={`material-symbols-outlined text-2xl leading-none ${def.iconClass}`}>
+            <span aria-hidden="true" className={`material-symbols-outlined text-2xl leading-none ${def.iconClass}`}>
               {def.icon}
             </span>
             <p className="mt-3 sm:mt-5 text-xs font-bold uppercase tracking-widest text-on-surface-variant">
