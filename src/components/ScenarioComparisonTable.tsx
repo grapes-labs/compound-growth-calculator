@@ -106,7 +106,7 @@ function computeScenario(scenario: Scenario): ComputedScenario {
     finalBalance: last?.balance ?? scenario.inputs.initialInvestment,
     totalContributed,
     totalInterest,
-    returnMultiple: totalContributed > 0 ? totalInterest / totalContributed : 0,
+    returnMultiple: totalContributed > 0 ? (last?.balance ?? 0) / totalContributed : 0,
   };
 }
 

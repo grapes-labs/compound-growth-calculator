@@ -51,13 +51,13 @@ function CustomTooltip({ active, payload, currency }: TooltipContentProps) {
         <TooltipRow
           label="Contributed"
           value={formatCurrency(row.totalContributed, currency)}
-          swatch="#69f6b8"
+          swatch="#c4a1ff"
           className="text-primary"
         />
         <TooltipRow
           label="Interest Earned"
           value={formatCurrency(row.totalInterest, currency)}
-          swatch="#3adffa"
+          swatch="#ffc46b"
           className="text-secondary"
         />
       </div>
@@ -102,8 +102,8 @@ function TooltipRow({ label, value, className = '', swatch, bold }: TooltipRowPr
 function ChartLegend() {
   return (
     <div className="flex items-center gap-5">
-      <LegendItem color="#69f6b8" label="Contributions" />
-      <LegendItem color="#3adffa" label="Compound Interest" />
+      <LegendItem color="#c4a1ff" label="Contributions" />
+      <LegendItem color="#ffc46b" label="Compound Interest" />
     </div>
   );
 }
@@ -167,12 +167,12 @@ export function GrowthChart({ data }: GrowthChartProps) {
         <AreaChart data={data} margin={{ top: 4, right: 4, left: 8, bottom: 0 }}>
           <defs>
             <linearGradient id="gradContributed" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="5%" stopColor="#69f6b8" stopOpacity={0.35} />
-              <stop offset="95%" stopColor="#69f6b8" stopOpacity={0.05} />
+              <stop offset="5%" stopColor="#c4a1ff" stopOpacity={0.35} />
+              <stop offset="95%" stopColor="#c4a1ff" stopOpacity={0.05} />
             </linearGradient>
             <linearGradient id="gradInterest" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="5%" stopColor="#3adffa" stopOpacity={0.4} />
-              <stop offset="95%" stopColor="#3adffa" stopOpacity={0.05} />
+              <stop offset="5%" stopColor="#ffc46b" stopOpacity={0.4} />
+              <stop offset="95%" stopColor="#ffc46b" stopOpacity={0.05} />
             </linearGradient>
           </defs>
 
@@ -207,11 +207,11 @@ export function GrowthChart({ data }: GrowthChartProps) {
             dataKey="totalContributed"
             name="Contributed"
             stackId="growth"
-            stroke="#69f6b8"
+            stroke="#c4a1ff"
             strokeWidth={2}
             fill="url(#gradContributed)"
             dot={false}
-            activeDot={{ r: 4, fill: '#69f6b8', stroke: '#060e20', strokeWidth: 2 }}
+            activeDot={{ r: 4, fill: '#c4a1ff', stroke: '#120a1c', strokeWidth: 2 }}
             isAnimationActive
             animationDuration={1200}
             animationEasing="ease-out"
@@ -222,11 +222,11 @@ export function GrowthChart({ data }: GrowthChartProps) {
             dataKey="totalInterest"
             name="Interest Earned"
             stackId="growth"
-            stroke="#3adffa"
+            stroke="#ffc46b"
             strokeWidth={2}
             fill="url(#gradInterest)"
             dot={false}
-            activeDot={{ r: 4, fill: '#3adffa', stroke: '#060e20', strokeWidth: 2 }}
+            activeDot={{ r: 4, fill: '#ffc46b', stroke: '#120a1c', strokeWidth: 2 }}
             isAnimationActive
             animationDuration={1400}
             animationEasing="ease-out"

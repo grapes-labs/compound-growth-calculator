@@ -197,7 +197,7 @@ export function ScenarioComparisonChart({ scenarios }: ScenarioComparisonChartPr
               stroke={s.color}
               strokeWidth={2}
               dot={false}
-              activeDot={{ r: 4, fill: s.color, stroke: '#060e20', strokeWidth: 2 }}
+              activeDot={{ r: 4, fill: s.color, stroke: '#120a1c', strokeWidth: 2 }}
               connectNulls={false}
               isAnimationActive
               animationDuration={1200}

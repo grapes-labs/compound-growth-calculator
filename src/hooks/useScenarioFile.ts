@@ -1,4 +1,4 @@
-import { type Scenario } from '../types/scenario';
+import { type Scenario, isValidScenario } from '../types/scenario';
 
 // ---------------------------------------------------------------------------
 // File format
@@ -88,7 +88,8 @@ export async function exportScenariosToFile(scenarios: Scenario[]): Promise<void
     a.href = url;
     a.download = 'scenarios.json';
     a.click();
-    URL.revokeObjectURL(url);
+    // Revoke later: revoking synchronously can cancel the download in some browsers.
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
 }
 
@@ -125,9 +126,21 @@ export async function importScenariosFromFile(): Promise<Scenario[] | null> {
     });
   }
 
-  const parsed: unknown = JSON.parse(text);
-  if (!isScenarioExport(parsed)) {
-    throw new Error('Invalid file format — expected a compound-growth scenarios export.');
+  const invalid = new Error(
+    'This file could not be read. Choose a scenarios file exported from Compound Growth.',
+  );
+
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(text);
+  } catch {
+    throw invalid;
   }
-  return parsed.scenarios;
+  if (!isScenarioExport(parsed)) throw invalid;
+
+  const valid = parsed.scenarios.filter(isValidScenario);
+  if (valid.length === 0) {
+    throw new Error('No valid scenarios were found in this file.');
+  }
+  return valid;
 }
